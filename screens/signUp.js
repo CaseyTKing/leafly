@@ -7,6 +7,7 @@ import { auth, db } from '../static/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import HomeScreen from '../screens/home';
 
+TEST
 
 export default function SignupScreen() {
   const navigation = useNavigation();
