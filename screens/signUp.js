@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput , StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput , StyleSheet, TouchableOpacity, alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { styles } from '../static/styles';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
@@ -7,7 +7,7 @@ import { auth, db } from '../static/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import HomeScreen from '../screens/home';
 
-TEST
+
 
 export default function SignupScreen() {
   const navigation = useNavigation();
