@@ -1,22 +1,29 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput , StyleSheet, TouchableOpacity, alert } from 'react-native';
+import { View, Text, TextInput , StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { styles } from '../static/styles';
+import { useStyles } from '../static/settingsStore';
+import { AeroBackdrop } from '../static/aeroBackdrop';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../static/firebase';
 
 
 export default function LoginScreen() {
   const navigation = useNavigation();
+  const styles = useStyles();
   const [email, setEmail] = useState (''); //Stores users data, starts empty hence the ('')
   const [password, setPassword] = useState (''); 
   const [loading, setLoading] = useState (false);
 
   const handleLogin = async () => {
+    if (!email.trim() || !password) {
+      Alert.alert('Login Error', 'Please enter both your email and password');
+      return;
+    }
+
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      navigation.navigate('Home');
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
     } catch (error) {
       let message = 'Something went wrong';
       switch (error.code) {
@@ -24,12 +31,17 @@ export default function LoginScreen() {
           message = 'User not found';
           break;
         case 'auth/wrong-password':
-          message = 'Incorrect password';
+        case 'auth/invalid-credential':
+          message = 'Incorrect email or password';
           break;
         case 'auth/invalid-email':
           message = 'Invalid email address';
           break;
-          default: message = error.message;
+        case 'auth/too-many-requests':
+          message = 'Too many attempts. Please try again later';
+          break;
+        default:
+          message = error.message;
       }
       Alert.alert('Login Error', message);
     } finally {
@@ -39,6 +51,7 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
+      <AeroBackdrop />
       <Text style={styles.title}>Let's log you in!</Text>
 
     <TextInput
@@ -61,12 +74,25 @@ export default function LoginScreen() {
         onChangeText={setPassword}
     />
 
-      <TouchableOpacity 
-        style={styles.button} 
+      <TouchableOpacity
+        style={[styles.button, loading && styles.buttonDisabled]}
         onPress={handleLogin}
+        disabled={loading}
       >
-        <Text style={styles.buttonText}>Log In!</Text>
+        <Text style={styles.buttonText}>{loading ? 'Logging in...' : 'Log In!'}</Text>
       </TouchableOpacity>
+
+      {/* Dev-only: skip auth and jump straight into the app.
+          `__DEV__` is false in every release build, so this is stripped
+          from anything shipped. */}
+      {__DEV__ && (
+        <TouchableOpacity
+          style={[styles.button, styles.devButton]}
+          onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Main' }] })}
+        >
+          <Text style={styles.buttonText}>Developer: Skip Login</Text>
+        </TouchableOpacity>
+      )}
 
     </View>
   );

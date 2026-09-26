@@ -1,57 +1,83 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput , StyleSheet, TouchableOpacity, alert } from 'react-native';
+import { View, Text, TextInput , StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { styles } from '../static/styles';
+import { useStyles, useTutorial, DEFAULT_SETTINGS } from '../static/settingsStore';
+import { AeroBackdrop } from '../static/aeroBackdrop';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth, db } from '../static/firebase';
 import { doc, setDoc } from 'firebase/firestore';
-import HomeScreen from '../screens/home';
 
 
 
 export default function SignupScreen() {
   const navigation = useNavigation();
+  const styles = useStyles();
+  const { startTutorial } = useTutorial();
   const [email, setEmail] = useState (''); //Stores users data, starts empty hence the ('')
   const [password, setPassword] = useState (''); 
   const [loading, setLoading] = useState (false);
 
 const handleSignUp = async () => {
   console.log('Starting signup...');
-  
-  if (password.length < 4) {
-    Alert.alert('Error', 'Password must be longer than 4 characters');
+
+  if (!email.trim()) {
+    Alert.alert('Error', 'Please enter your email');
     return;
   }
 
+  if (password.length < 6) {
+    Alert.alert('Error', 'Password must be at least 6 characters');
+    return;
+  }
+
+  const cleanEmail = email.trim();
   setLoading(true);
 
   try {
     console.log('Creating user...');
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
     const user = userCredential.user;
     console.log('User created:', user.uid);
 
     console.log('Updating profile...');
     await updateProfile(user, {
-      displayName: email.split('@')[0],
+      displayName: cleanEmail.split('@')[0],
     });
     console.log('Profile updated');
 
-    console.log('💾 Saving to Firestore...');
+    console.log('Saving to Firestore...');
     await setDoc(doc(db, 'users', user.uid), {
       uid: user.uid,
-      email: email,
-      username: email.split('@')[0],
+      email: cleanEmail,
+      username: cleanEmail.split('@')[0],
       createdAt: new Date().toISOString(),
+      // Seed the mirror the stores read from on first sign-in (see
+      // static/cloudMirror.js). Empty list = a real, empty collection.
       plants: [],
+      settings: DEFAULT_SETTINGS,
     });
     console.log('Firestore saved!');
 
     Alert.alert('Success', 'Account created!');
-    navigation.navigate('Home');
+    startTutorial();
+    navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
   } catch (error) {
     console.error('Error:', error.code, error.message);
-    // ... your switch statement
+    let message = 'Something went wrong';
+    switch (error.code) {
+      case 'auth/email-already-in-use':
+        message = 'That email is already registered';
+        break;
+      case 'auth/invalid-email':
+        message = 'Invalid email address';
+        break;
+      case 'auth/weak-password':
+        message = 'Password is too weak';
+        break;
+      default:
+        message = error.message;
+    }
+    Alert.alert('Sign Up Error', message);
   } finally {
     setLoading(false);
   }
@@ -59,6 +85,7 @@ const handleSignUp = async () => {
 
   return (
     <View style={styles.container}>
+      <AeroBackdrop />
       <Text style={styles.title}>Let's Sign You Up!</Text>
 
     <TextInput
@@ -81,13 +108,25 @@ const handleSignUp = async () => {
         onChangeText={setPassword}
     />
 
-      <TouchableOpacity 
-        style={[styles.button, loading && styles.buttonDisabled]} 
+      <TouchableOpacity
+        style={[styles.button, loading && styles.buttonDisabled]}
         onPress={handleSignUp}
         disabled={loading}
       >
         <Text style={styles.buttonText}>{loading ? 'Creating account...' : 'Sign Up!'}</Text>
       </TouchableOpacity>
+
+      {/* Dev-only: skip auth and jump straight into the app.
+          `__DEV__` is false in every release build, so this is stripped
+          from anything shipped. */}
+      {__DEV__ && (
+        <TouchableOpacity
+          style={[styles.button, styles.devButton]}
+          onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Main' }] })}
+        >
+          <Text style={styles.buttonText}>Developer: Skip Sign Up</Text>
+        </TouchableOpacity>
+      )}
 
     </View>
   );

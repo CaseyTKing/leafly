@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leafly Hardware — the wireless moisture sensor</title>
+<meta name="description" content="The Leafly Moisture Sensor is a wireless capacitive soil probe that pairs over Bluetooth. See specs, accessories and how it works.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/theme.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('leafly:theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      else document.documentElement.removeAttribute('data-theme');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<div class="aero-backdrop" aria-hidden="true"><span></span></div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      Leafly
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="index.html">Home</a>
+      <a href="products.html" aria-current="page">Hardware</a>
+      <a href="plans.html">Plans</a>
+      <a href="account.html">Account</a>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch theme">
+        <span class="i-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+        <span class="i-sun hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
+      </button>
+      <button class="icon-btn nav-toggle" data-nav-toggle type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+      </button>
+      <a class="btn btn-sm" href="index.html#download">Get the app</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">The hardware</span>
+        <h1>The Leafly Moisture Sensor</h1>
+        <p class="lead">A wireless capacitive soil probe. Push it in, pair it once, and the app reads the moisture at the roots — not a guess from the surface.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#buy">See pricing</a>
+          <a class="btn btn-ghost" href="#how">How it works</a>
+        </div>
+        <p class="hero-note">Works with the free plan. Live sync unlocks on Grove &amp; Canopy.</p>
+      </div>
+      <div class="split-media">
+        <div class="sensor-art glass">
+          <div class="probe">
+            <div class="probe-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></div>
+            <div class="probe-stem"></div>
+          </div>
+          <div class="soil"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Buy: featured product + accessories -->
+  <section id="buy">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Store</span>
+        <h2>Pick your setup</h2>
+        <p>One sensor per plant you want live readings for. Buy singles, or save with a 3-pack.</p>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="product glass glass-solid">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 4.6 7 3c-.29 1.6-1.14 2.6-2.29 4.06C3.57 8 3 9.13 3 10.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg></div>
+          <h3>Leafly Moisture Sensor</h3>
+          <div class="price">£24.99</div>
+          <p>Wireless soil-moisture probe, pairs over Bluetooth LE. Reads moisture and soil temperature, updates every 15 minutes, runs about a year on one coin cell.</p>
+          <button class="btn btn-block" type="button" disabled>Notify me — store not live</button>
+        </div>
+
+        <div class="product glass" id="accessories">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/></svg></div>
+          <h3>Sensor 3-Pack</h3>
+          <div class="price">£64.99 <small style="color:var(--text-muted); font-weight:600;">· save £10</small></div>
+          <p>Three probes for a whole windowsill or a small collection. Same sensor, packaged together.</p>
+          <button class="btn btn-ghost btn-block" type="button" disabled>Notify me — store not live</button>
+        </div>
+
+        <div class="product glass">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></div>
+          <h3>Clip-On Grow Light</h3>
+          <div class="price">£39.99</div>
+          <p>Full-spectrum LED for the darker months. Clips to a shelf or pot, three brightness levels, USB-C powered with a built-in timer.</p>
+          <button class="btn btn-ghost btn-block" type="button" disabled>Notify me — store not live</button>
+        </div>
+
+        <div class="product glass">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg></div>
+          <h3>Leafly Pro — Annual</h3>
+          <div class="price">£39.99 <small style="color:var(--text-muted); font-weight:600;">/ yr</small></div>
+          <p>Twelve months of the Grove (Pro) plan, with two months free versus paying monthly. Manage it from your <a href="account.html">account</a>.</p>
+          <a class="btn btn-ghost btn-block" href="plans.html">Compare plans</a>
+        </div>
+      </div>
+
+      <p class="disclaimer">Placeholder catalogue — the store isn't live yet. Real SKUs, pricing and imagery land closer to launch.</p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap split">
+      <div class="split-media">
+        <div class="sensor-art glass">
+          <div class="probe">
+            <div class="probe-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg></div>
+            <div class="probe-stem"></div>
+          </div>
+          <div class="soil"></div>
+        </div>
+      </div>
+      <div>
+        <span class="eyebrow">How it works</span>
+        <h2>Capacitive sensing, explained</h2>
+        <p style="color:var(--text-muted)">Cheap moisture meters pass a current between two metal prongs — the wetter the soil, the better it conducts. Those prongs corrode within a season and the readings drift.</p>
+        <p style="color:var(--text-muted)" class="mt-s">Leafly's probe is sealed. It measures the soil's <em>capacitance</em> through the plastic shell, which changes with water content, so nothing metal ever touches the dirt. The reading stays honest for years.</p>
+        <ul class="checklist">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> A reading every 15 minutes, buffered on the sensor</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Syncs to the app whenever your phone is in Bluetooth range</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> The app turns raw capacitance into Dry / Moist / Wet, tuned per species</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Specs -->
+  <section>
+    <div class="wrap">
+      <div class="section-head center">
+        <span class="eyebrow">Specifications</span>
+        <h2>Leafly Moisture Sensor</h2>
+      </div>
+      <div class="grid grid-2">
+        <div class="panel glass">
+          <h3>Sensing</h3>
+          <ul class="specs">
+            <li><span class="k">Method</span><span class="v">Capacitive (sealed probe)</span></li>
+            <li><span class="k">Measures</span><span class="v">Soil moisture &amp; temperature</span></li>
+            <li><span class="k">Sample rate</span><span class="v">Every 15 minutes</span></li>
+            <li><span class="k">Moisture range</span><span class="v">0–100% (relative)</span></li>
+            <li><span class="k">Temp range</span><span class="v">−5 °C to 50 °C</span></li>
+          </ul>
+        </div>
+        <div class="panel glass">
+          <h3>Connectivity &amp; power</h3>
+          <ul class="specs">
+            <li><span class="k">Radio</span><span class="v">Bluetooth LE 5.0</span></li>
+            <li><span class="k">Range</span><span class="v">~30 m line of sight</span></li>
+            <li><span class="k">Battery</span><span class="v">CR2032 coin cell</span></li>
+            <li><span class="k">Battery life</span><span class="v">~12 months</span></li>
+            <li><span class="k">Weatherproofing</span><span class="v">IP67 (probe &amp; body)</span></li>
+          </ul>
+        </div>
+        <div class="panel glass">
+          <h3>Physical</h3>
+          <ul class="specs">
+            <li><span class="k">Length</span><span class="v">120 mm</span></li>
+            <li><span class="k">Insertion depth</span><span class="v">80 mm</span></li>
+            <li><span class="k">Weight</span><span class="v">18 g with battery</span></li>
+            <li><span class="k">Materials</span><span class="v">ABS shell, silicone seal</span></li>
+          </ul>
+        </div>
+        <div class="panel glass">
+          <h3>In the box</h3>
+          <ul class="specs">
+            <li><span class="k">Sensor</span><span class="v">1 ×</span></li>
+            <li><span class="k">CR2032 battery</span><span class="v">Pre-installed</span></li>
+            <li><span class="k">Quick-start card</span><span class="v">1 ×</span></li>
+          </ul>
+          <p class="disclaimer" style="text-align:left">Figures are targets for the pre-production design and may change before launch.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compatibility -->
+  <section>
+    <div class="wrap">
+      <div class="cta-band glass">
+        <h2>Compatible with the phone in your pocket</h2>
+        <p>Bluetooth LE — iOS 15+ or Android 9+. One Leafly account keeps sensors, plants and settings in sync across devices.</p>
+        <div class="cta-actions">
+          <a class="btn" href="plans.html">See plans</a>
+          <a class="btn btn-ghost" href="account.html">Manage your account</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a class="brand" href="index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          Leafly
+        </a>
+        <p style="color:var(--text-muted); font-size:.88rem; margin-top:8px; max-width:34ch;">Smart plant care made simple — a wireless soil sensor and an app that tells you exactly when to water.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="products.html">Moisture sensor</a>
+        <a href="products.html#accessories">Accessories</a>
+        <a href="plans.html">Plans &amp; pricing</a>
+        <a href="index.html#download">Get the app</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="account.html">Log in</a>
+        <a href="account.html">Sign up</a>
+        <a href="account.html">Manage subscription</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="mailto:support@leafly.app">Contact us</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="#">Privacy policy</a>
+        <a href="#">Terms of service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Leafly · a student project, not a registered company.</span>
+      <span>Prices in GBP. Hardware and store not yet live.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leafly — Smart plant care made simple</title>
+<meta name="description" content="Leafly pairs a wireless soil-moisture sensor with an app that tells you exactly when to water. See the hardware, compare plans, and manage your account.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/theme.css">
+<script>
+  // Set the theme attribute before first paint to avoid a flash.
+  (function () {
+    try {
+      var t = localStorage.getItem('leafly:theme');
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.setAttribute('data-theme', t);
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<div class="aero-backdrop" aria-hidden="true"><span></span></div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      Leafly
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="products.html">Hardware</a>
+      <a href="plans.html">Plans</a>
+      <a href="account.html">Account</a>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch theme">
+        <span class="i-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+        <span class="i-sun hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
+      </button>
+      <button class="icon-btn nav-toggle" data-nav-toggle type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+      </button>
+      <a class="btn btn-sm" href="#download">Get the app</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Smart plant care made simple.</h1>
+        <p class="lead">Leafly pairs a wireless soil-moisture sensor with an app that tells you exactly when to water — and when to leave your plants alone.</p>
+        <div class="hero-actions">
+          <a class="btn" href="products.html">Shop the sensor</a>
+          <a class="btn btn-ghost" href="plans.html">Compare plans</a>
+        </div>
+        <p class="hero-note">Free plan forever. No sensor required to get started.</p>
+      </div>
+
+      <div class="phone" aria-hidden="true">
+        <div class="phone-screen">
+          <h4>Dashboard</h4>
+          <p class="phone-date">Saturday, September 5</p>
+
+          <div class="mini-card">
+            <div class="mini-card-title">Needs water (2)</div>
+            <div class="mini-row">
+              <span class="mini-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg></span>
+              <div class="mini-row-body">
+                <div class="mini-row-name">Snake Plant</div>
+                <div class="mini-row-status overdue">Overdue by 6 days</div>
+              </div>
+              <span class="mini-water">Water</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8Z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2Z"/></svg></span>
+              <div class="mini-row-body">
+                <div class="mini-row-name">Basil</div>
+                <div class="mini-row-status">Due today</div>
+              </div>
+              <span class="mini-water">Water</span>
+            </div>
+          </div>
+
+          <div class="mini-card">
+            <div class="mini-card-title">Soil moisture · Monstera</div>
+            <div class="mini-row-status">Moist — 58%</div>
+            <div class="mini-bar"><span style="width:58%"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section>
+    <div class="wrap">
+      <div class="section-head center">
+        <span class="eyebrow">How it works</span>
+        <h2>Three steps to plants that thrive</h2>
+        <p>Leafly does the guessing so you don't have to poke the soil with your finger.</p>
+      </div>
+      <div class="steps">
+        <div class="step glass">
+          <h3>Push it in</h3>
+          <p>Slide a Leafly sensor into the soil next to any plant — indoors or out. No tools, no wiring.</p>
+        </div>
+        <div class="step glass">
+          <h3>Pair over Bluetooth</h3>
+          <p>Open the app, tap the sensor, done. Readings sync automatically whenever your phone is nearby.</p>
+        </div>
+        <div class="step glass">
+          <h3>Water on cue</h3>
+          <p>Get a nudge the moment a plant actually needs water — and a heads-up before you overdo it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">The app</span>
+        <h2>Everything in one place</h2>
+        <p>Free on iOS and Android. Upgrade only when your collection outgrows it.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="feature glass">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 4.6 7 3c-.29 1.6-1.14 2.6-2.29 4.06C3.57 8 3 9.13 3 10.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg></div>
+          <h3>Watering reminders</h3>
+          <p>Per-plant schedules that adapt to species, season and the weather outside your window.</p>
+        </div>
+        <div class="feature glass">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg></div>
+          <h3>Local weather</h3>
+          <p>Live temperature, humidity, rain and wind for your location, folded into every reminder.</p>
+        </div>
+        <div class="feature glass">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
+          <h3>Care history &amp; trends</h3>
+          <p>A rolling 14-day view of soil moisture and watering so you can spot a drift before it's a problem.</p>
+        </div>
+        <div class="feature glass">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/></svg></div>
+          <h3>Live sensor sync</h3>
+          <p>Real moisture and battery readings from every paired Leafly sensor, right on the dashboard.</p>
+        </div>
+        <div class="feature glass">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></div>
+          <h3>Room-by-room dashboards</h3>
+          <p>Group plants by room — living room, kitchen windowsill, garden — and see each space at a glance.</p>
+        </div>
+        <div class="feature glass">
+          <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg></div>
+          <h3>AI plant-health checks</h3>
+          <p>Describe a droopy leaf or yellow tip and get a plain-language read on what's likely going on.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hardware highlight -->
+  <section>
+    <div class="wrap split">
+      <div class="split-media">
+        <div class="sensor-art glass">
+          <div class="probe">
+            <div class="probe-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></div>
+            <div class="probe-stem"></div>
+          </div>
+          <div class="soil"></div>
+        </div>
+      </div>
+      <div>
+        <span class="eyebrow">The hardware</span>
+        <h2>The sensor does the guessing</h2>
+        <p style="color:var(--text-muted)">A capacitive probe reads the moisture right at the roots and sends it to your phone over Bluetooth LE. No app-store subscription needed to read a sensor — and no corrosion, because nothing metal touches the soil.</p>
+        <ul class="checklist">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Capacitive sensing — no exposed metal, no rust</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> ~12 months on a single coin cell</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Weatherproof for indoor pots and garden beds alike</li>
+        </ul>
+        <div class="mt-m">
+          <a class="btn" href="products.html">See the hardware</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- App highlight -->
+  <section>
+    <div class="wrap split reverse">
+      <div class="split-media">
+        <div class="phone" aria-hidden="true">
+          <div class="phone-screen">
+            <h4>My Plants</h4>
+            <p class="phone-date">Living room · 3 plants</p>
+            <div class="mini-card">
+              <div class="mini-row">
+                <span class="mini-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg></span>
+                <div class="mini-row-body">
+                  <div class="mini-row-name">Monstera Deliciosa</div>
+                  <div class="mini-row-status">Moist · watered 5 days ago</div>
+                </div>
+              </div>
+              <div class="mini-row">
+                <span class="mini-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg></span>
+                <div class="mini-row-body">
+                  <div class="mini-row-name">Snake Plant</div>
+                  <div class="mini-row-status overdue">Dry · needs water</div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-card-title">Sensor battery</div>
+              <div class="mini-row-status">Monstera sensor · 82%</div>
+              <div class="mini-bar"><span style="width:82%"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span class="eyebrow">The app</span>
+        <h2>One app for every plant</h2>
+        <p style="color:var(--text-muted)">Search a database of thousands of species to add a plant in seconds — Leafly fills in the watering interval, light needs, hardiness and toxicity for you. Then it keeps score.</p>
+        <div class="stat-row">
+          <div class="stat"><b>3</b><span>plants free, forever</span></div>
+          <div class="stat"><b>14-day</b><span>moisture history</span></div>
+          <div class="stat"><b>2</b><span>themes — light &amp; dark</span></div>
+        </div>
+        <div class="mt-m">
+          <a class="btn btn-ghost" href="#download">Get the app</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plans teaser -->
+  <section>
+    <div class="wrap">
+      <div class="section-head center">
+        <span class="eyebrow">Plans</span>
+        <h2>Start free. Grow into it.</h2>
+        <p>A Sprout grows into a Grove grows into a Canopy. Change or cancel any time.</p>
+      </div>
+      <div class="plans">
+        <div class="plan glass">
+          <span class="plan-tier">Free</span>
+          <div class="plan-name">Sprout</div>
+          <div class="plan-price">Free</div>
+          <p class="plan-tagline">Everything you need to keep a handful of plants happy.</p>
+          <ul class="checklist">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Track up to 3 plants</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Watering reminders</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Local weather</li>
+          </ul>
+          <a class="btn btn-ghost btn-block" href="account.html">Get started</a>
+        </div>
+        <div class="plan glass featured">
+          <span class="tag">Most popular</span>
+          <span class="plan-tier">Pro</span>
+          <div class="plan-name">Grove</div>
+          <div class="plan-price">£3.99 <small>/ mo</small></div>
+          <p class="plan-tagline">For collectors — unlimited plants and live sensor sync.</p>
+          <ul class="checklist">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Unlimited plants</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Live moisture-sensor sync</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Care history &amp; trends</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Priority support</li>
+          </ul>
+          <a class="btn btn-block" href="plans.html">Choose Grove</a>
+        </div>
+        <div class="plan glass">
+          <span class="plan-tier">Max</span>
+          <div class="plan-name">Canopy</div>
+          <div class="plan-price">£7.99 <small>/ mo</small></div>
+          <p class="plan-tagline">The whole indoor jungle — every sensor, every insight.</p>
+          <ul class="checklist">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Everything in Grove</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Automatic watering schedules</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Room-by-room dashboards</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> AI plant-health diagnostics</li>
+          </ul>
+          <a class="btn btn-ghost btn-block" href="plans.html">Choose Canopy</a>
+        </div>
+      </div>
+      <p class="center mt-m"><a href="plans.html">See the full comparison →</a></p>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section id="download">
+    <div class="wrap">
+      <div class="cta-band glass glass-solid">
+        <span class="eyebrow">Get the app</span>
+        <h2>Leafly is coming to iOS &amp; Android</h2>
+        <p>The app is in the final stretch of development. Add your email in the app's Support screen to hear when it lands.</p>
+        <div class="cta-actions">
+          <button class="btn btn-ghost" type="button" disabled>App Store — soon</button>
+          <button class="btn btn-ghost" type="button" disabled>Google Play — soon</button>
+        </div>
+        <p class="disclaimer">Leafly is a student project. The hardware and store aren't live yet — this site previews what's coming.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head center">
+        <span class="eyebrow">FAQ</span>
+        <h2>Good questions</h2>
+      </div>
+      <div class="grid grid-2">
+        <div class="feature glass">
+          <h3>Do I need a sensor to use Leafly?</h3>
+          <p>No. The free plan works entirely from species data and your watering log. Sensors add live moisture readings and unlock Care history on paid plans.</p>
+        </div>
+        <div class="feature glass">
+          <h3>How many sensors can I pair?</h3>
+          <p>As many as you like. Each one is a separate pairing; the Grove and Canopy plans sync them all to your dashboard.</p>
+        </div>
+        <div class="feature glass">
+          <h3>Does it work with outdoor plants?</h3>
+          <p>Yes. The sensor is weatherproof and the app tracks hardiness zones and local weather for garden beds and balconies.</p>
+        </div>
+        <div class="feature glass">
+          <h3>What happens to my data?</h3>
+          <p>Your plants and settings sync to your Leafly account. Weather is fetched from Open-Meteo for your location only.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section>
+    <div class="wrap">
+      <div class="cta-band glass">
+        <h2>Keep your plants on the happy side of thirsty</h2>
+        <p>Set up a free account now — bring a sensor along whenever you're ready.</p>
+        <div class="cta-actions">
+          <a class="btn" href="account.html">Create an account</a>
+          <a class="btn btn-ghost" href="products.html">Shop the sensor</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a class="brand" href="index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          Leafly
+        </a>
+        <p style="color:var(--text-muted); font-size:.88rem; margin-top:8px; max-width:34ch;">Smart plant care made simple — a wireless soil sensor and an app that tells you exactly when to water.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="products.html">Moisture sensor</a>
+        <a href="products.html#accessories">Accessories</a>
+        <a href="plans.html">Plans &amp; pricing</a>
+        <a href="index.html#download">Get the app</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="account.html">Log in</a>
+        <a href="account.html">Sign up</a>
+        <a href="account.html">Manage subscription</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="mailto:support@leafly.app">Contact us</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="#">Privacy policy</a>
+        <a href="#">Terms of service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Leafly · a student project, not a registered company.</span>
+      <span>Prices in GBP. Hardware and store not yet live.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
