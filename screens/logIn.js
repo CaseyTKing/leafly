@@ -3,7 +3,7 @@ import { View, Text, TextInput , StyleSheet, TouchableOpacity, Alert } from 'rea
 import { useStyles } from '../static/settingsStore';
 import { useAuth } from '../static/authStore';
 import { AeroBackdrop } from '../static/aeroBackdrop';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../static/firebase';
 
 
@@ -49,6 +49,33 @@ export default function LoginScreen() {
     }
   };
 
+  // Same wording whether or not the account exists, so the form can't be
+  // used to find out which emails are registered.
+  const handleForgotPassword = async () => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      Alert.alert('Reset password', 'Enter your email above, then tap "Forgot password?" again.');
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
+    } catch (error) {
+      if (error.code === 'auth/invalid-email') {
+        Alert.alert('Reset password', 'That email address doesn’t look right.');
+        return;
+      }
+      if (error.code === 'auth/network-request-failed') {
+        Alert.alert('Reset password', 'Couldn’t reach the server. Check your connection and try again.');
+        return;
+      }
+      // user-not-found etc. fall through to the neutral message
+    }
+    Alert.alert(
+      'Check your email',
+      `If an account exists for ${cleanEmail}, we've sent a link to reset its password.`
+    );
+  };
+
   return (
     <View style={styles.container}>
       <AeroBackdrop />
@@ -80,6 +107,10 @@ export default function LoginScreen() {
         disabled={loading}
       >
         <Text style={styles.buttonText}>{loading ? 'Logging in...' : 'Log In!'}</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.textLink} onPress={handleForgotPassword} accessibilityRole="button">
+        <Text style={styles.textLinkText}>Forgot password?</Text>
       </TouchableOpacity>
 
       {/* Dev-only: skip auth and jump straight into the app.

@@ -19,6 +19,7 @@ jest.mock('../static/settingsStore', () => ({
 jest.mock('firebase/auth', () => ({
   createUserWithEmailAndPassword: jest.fn(),
   updateProfile: jest.fn(),
+  sendEmailVerification: jest.fn(async () => {}),
 }));
 jest.mock('firebase/firestore', () => ({ doc: jest.fn(() => ({})), setDoc: jest.fn() }));
 

@@ -3,7 +3,7 @@ import { View, Text, TextInput , StyleSheet, TouchableOpacity, Alert } from 'rea
 import { useStyles, useTutorial } from '../static/settingsStore';
 import { useAuth } from '../static/authStore';
 import { AeroBackdrop } from '../static/aeroBackdrop';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { auth, db } from '../static/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 
@@ -76,6 +76,9 @@ const handleSignUp = async () => {
   });
   const followUps = Promise.allSettled([
     updateProfile(user, { displayName: username }),
+    // Confirms they own the address (matters for password reset, account
+    // deletion and any future billing).
+    sendEmailVerification(user),
     // `merge` because the stores start syncing as soon as auth fires (before
     // this line runs) and may already have written `plants` / `settings`.
     // A missing doc is treated as an empty collection, so there's nothing

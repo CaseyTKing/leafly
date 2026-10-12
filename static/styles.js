@@ -170,6 +170,17 @@ export function makeStyles(c) {
       backgroundColor: c.disabled,
       borderColor: c.border,
     },
+    // Small text button under the auth forms ("Forgot password?").
+    textLink: {
+      marginTop: 14,
+      padding: 6,
+    },
+    textLinkText: {
+      color: c.heading,
+      fontSize: 15,
+      fontWeight: '600',
+      textDecorationLine: 'underline',
+    },
     devButton: {
       backgroundColor: c.devButton,
       borderColor: 'rgba(0, 0, 0, 0.15)',

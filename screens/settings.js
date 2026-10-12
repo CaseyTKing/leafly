@@ -10,7 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { signOut } from 'firebase/auth';
+import { signOut, sendPasswordResetEmail } from 'firebase/auth';
 import { Settings as SettingsIcon, ChevronRight } from 'lucide-react-native';
 import { auth } from '../static/firebase';
 import { useAuth } from '../static/authStore';
@@ -163,6 +163,19 @@ export default function SettingsScreen() {
     }
   };
 
+  // Password changes go through Firebase's reset email, which also works
+  // for a user who's signed in on a device but has forgotten the password.
+  const handleChangePassword = async () => {
+    const email = auth.currentUser?.email;
+    if (!email) return comingSoon('Change password');
+    try {
+      await sendPasswordResetEmail(auth, email);
+      Alert.alert('Check your email', `We've sent a link to ${email} to set a new password.`);
+    } catch {
+      Alert.alert('Change password', 'Couldn’t send the email. Check your connection and try again.');
+    }
+  };
+
   const comingSoon = feature =>
     Alert.alert(feature, 'This feature is coming soon.');
 
@@ -268,7 +281,7 @@ export default function SettingsScreen() {
 
             <TouchableOpacity
               style={styles.settingsActionButton}
-              onPress={() => comingSoon('Change password')}
+              onPress={handleChangePassword}
             >
               <Text style={styles.settingsActionText}>Change password</Text>
             </TouchableOpacity>
