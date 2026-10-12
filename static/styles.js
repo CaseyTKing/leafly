@@ -746,6 +746,12 @@ export function makeStyles(c) {
       color: c.textMuted,
       marginBottom: 18,
     },
+    // "Can't reach the cloud" banner (static/syncNotice.js).
+    syncNotice: {
+      fontSize: 12,
+      color: c.textMuted,
+      marginBottom: 14,
+    },
     // Title + date on the left, the "Ask Willow" button pinned top-right.
     dashboardHeaderRow: {
       flexDirection: 'row',

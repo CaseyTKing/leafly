@@ -22,6 +22,7 @@ import { PlantTypeBadge } from '../static/plantBadge';
 import { EmptyState } from '../static/emptyState';
 import { ScreenFooter } from '../static/screenFooter';
 import { AeroBackdrop } from '../static/aeroBackdrop';
+import { SyncNotice } from '../static/syncNotice';
 
 function PlantRow({ plant, last, onOpen, onMove }) {
   const styles = useStyles();
@@ -233,6 +234,7 @@ export default function PlantsScreen() {
       <AeroBackdrop />
       <ScrollView style={styles.screenScroll} contentContainerStyle={styles.plantsContent}>
         <Text style={styles.screenTitle}>My Plants</Text>
+        <SyncNotice />
 
         <View style={styles.legendContainer}>
           {getAllPlantTypes().map(t => (

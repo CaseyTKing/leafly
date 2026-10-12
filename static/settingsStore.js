@@ -1,16 +1,9 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { makeStyles, PALETTES } from './styles';
 import { useAuth } from './authStore';
-import { pullUserData, pushUserField } from './cloudMirror';
+import { syncSettings } from './cloudMirror';
+import { mergeSettings, sameSettings } from './sync';
+import { useSyncedState } from './useSyncedState';
 import { settingsKey as keyFor, LEGACY_SETTINGS_KEY as LEGACY_KEY } from './userScope';
 
 // Persisted to AsyncStorage, namespaced by the signed-in user's uid so a
@@ -18,10 +11,9 @@ import { settingsKey as keyFor, LEGACY_SETTINGS_KEY as LEGACY_KEY } from './user
 // preferences. The `anon` bucket backs the signed-out / "Developer: Skip"
 // path.
 //
-// AsyncStorage is the source of truth; `users/{uid}.settings` in Firestore
-// is a best-effort mirror — pulled once when a device has no local copy
-// yet, pushed (debounced) on every change after that.
-const MIRROR_DEBOUNCE_MS = 1500;
+// Synced with `users/{uid}.settings` in Firestore as one object: every
+// change stamps `updatedAt`, and the newer copy wins (see sync.js and
+// useSyncedState.js).
 
 export const DEFAULT_SETTINGS = {
   /* Measurements */
@@ -42,6 +34,11 @@ export const DEFAULT_SETTINGS = {
   subscriptionPlan: 'free',
 };
 
+const parseSettings = v =>
+  v && typeof v === 'object' && !Array.isArray(v) ? { ...DEFAULT_SETTINGS, ...v } : null;
+// Fill in keys added since the winning copy was written.
+const mergeWithDefaults = (local, remote) => ({ ...DEFAULT_SETTINGS, ...mergeSettings(local, remote) });
+
 // Two contexts, not one: tutorial step changes on every "Next" tap while
 // touring, and settings changes fire on every keystroke in the Location
 // field. Keeping tutorial state out of the settings value means neither one
@@ -54,118 +51,51 @@ export function SettingsProvider({ children }) {
   const { uid, initializing } = useAuth();
   const storageKey = useMemo(() => keyFor(uid), [uid]);
 
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
-  const [hydrated, setHydrated] = useState(false);
-  // The key `settings` was actually loaded from — writes target this, not
-  // `storageKey`, so an in-flight account switch can't persist one user's
-  // preferences into another user's bucket.
-  const [scope, setScope] = useState(null);
-  // Skip the mirror push triggered by hydrate's own `setSettings` (see the
-  // matching note in plantsStore.js).
-  const skipNextMirror = useRef(false);
+  const { value: settings, setValue, hydrated } = useSyncedState({
+    uid,
+    initializing,
+    storageKey,
+    legacyKey: LEGACY_KEY,
+    initial: DEFAULT_SETTINGS,
+    anonDefault: DEFAULT_SETTINGS,
+    emptyValue: DEFAULT_SETTINGS,
+    parse: parseSettings,
+    merge: mergeWithDefaults,
+    same: sameSettings,
+    sync: syncSettings,
+    // Debounced so rapid-fire changes — typing in the Location field,
+    // tapping through options — collapse into one AsyncStorage write.
+    persistDelayMs: 400,
+  });
 
   // Global tutorial overlay state — lives here (not on the Settings screen)
   // so it can be started from anywhere, e.g. right after signup.
   // null = closed; otherwise the current step index.
   const [tutorialStep, setTutorialStep] = useState(null);
 
-  // (Re)load whenever the active user changes.
-  useEffect(() => {
-    if (initializing) return;
-    let active = true;
-    setHydrated(false);
-
-    (async () => {
-      let raw = null;
-      try {
-        raw = await AsyncStorage.getItem(storageKey);
-        if (raw == null) {
-          // One-time move of the old global blob into the first scope that
-          // asks for it, then retire the legacy key.
-          const legacy = await AsyncStorage.getItem(LEGACY_KEY);
-          if (legacy != null) {
-            await AsyncStorage.setItem(storageKey, legacy);
-            await AsyncStorage.removeItem(LEGACY_KEY);
-            raw = legacy;
-          }
-        }
-      } catch {
-        // fall through to defaults
-      }
-      // Nothing local for this user on this device — try the cloud mirror
-      // before falling back to defaults. Not for the anon/dev bucket.
-      let cloudSettings = null;
-      if (raw == null && uid) {
-        const data = await pullUserData(uid);
-        if (data && data.settings && typeof data.settings === 'object') {
-          cloudSettings = data.settings;
-        }
-      }
-
-      if (!active) return;
-      let next = DEFAULT_SETTINGS;
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            next = { ...DEFAULT_SETTINGS, ...parsed };
-          }
-        } catch {
-          // keep defaults
-        }
-      } else if (cloudSettings) {
-        next = { ...DEFAULT_SETTINGS, ...cloudSettings };
-      }
-      skipNextMirror.current = true;
-      setSettings(next);
-      setScope(storageKey);
-      setHydrated(true);
-    })();
-
-    return () => {
-      active = false;
-    };
-  }, [storageKey, initializing, uid]);
-
-  // Persist on change (once this scope has loaded), debounced so rapid-fire
-  // changes — typing in the Location field, tapping through options — collapse
-  // into one AsyncStorage write instead of one per keystroke/tap.
-  useEffect(() => {
-    if (!hydrated || !scope) return;
-    const timer = setTimeout(() => {
-      AsyncStorage.setItem(scope, JSON.stringify(settings)).catch(() => {});
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [settings, hydrated, scope]);
-
-  // Mirror up to Firestore, debounced. `scope !== storageKey` means an
-  // account switch is mid-flight — skip so we never write one user's
-  // preferences into another's doc.
-  useEffect(() => {
-    if (!hydrated || !uid || scope !== storageKey) return;
-    if (skipNextMirror.current) {
-      skipNextMirror.current = false;
-      return;
-    }
-    const timer = setTimeout(() => {
-      pushUserField(uid, 'settings', settings);
-    }, MIRROR_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [settings, hydrated, uid, scope, storageKey]);
-
   const theme = settings.theme === 'dark' ? 'dark' : 'light';
   const colors = PALETTES[theme];
   const styles = useMemo(() => makeStyles(colors), [theme]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Every change is stamped so the newest copy wins when syncing.
+  const setSettings = useCallback(
+    update =>
+      setValue(prev => ({
+        ...(typeof update === 'function' ? update(prev) : update),
+        updatedAt: Date.now(),
+      })),
+    [setValue]
+  );
+
   // curried setter: setSetting('tempUnit')('F')
   const setSetting = useCallback(
     key => val => setSettings(prev => ({ ...prev, [key]: val })),
-    []
+    [setSettings]
   );
 
   const settingsValue = useMemo(
     () => ({ settings, hydrated, theme, colors, styles, setSettings, setSetting }),
-    [settings, hydrated, theme, colors, styles, setSetting]
+    [settings, hydrated, theme, colors, styles, setSettings, setSetting]
   );
 
   const startTutorial = useCallback(() => setTutorialStep(0), []);

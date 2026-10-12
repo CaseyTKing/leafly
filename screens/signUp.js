@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput , StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useStyles, useTutorial, DEFAULT_SETTINGS } from '../static/settingsStore';
+import { useStyles, useTutorial } from '../static/settingsStore';
 import { AeroBackdrop } from '../static/aeroBackdrop';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth, db } from '../static/firebase';
@@ -46,16 +46,20 @@ const handleSignUp = async () => {
     console.log('Profile updated');
 
     console.log('Saving to Firestore...');
-    await setDoc(doc(db, 'users', user.uid), {
-      uid: user.uid,
-      email: cleanEmail,
-      username: cleanEmail.split('@')[0],
-      createdAt: new Date().toISOString(),
-      // Seed the mirror the stores read from on first sign-in (see
-      // static/cloudMirror.js). Empty list = a real, empty collection.
-      plants: [],
-      settings: DEFAULT_SETTINGS,
-    });
+    // `merge` because the stores start syncing as soon as auth fires (before
+    // this line runs) and may already have written `plants` / `settings`.
+    // A missing doc is treated as an empty collection, so there's nothing
+    // to seed here (see static/useSyncedState.js).
+    await setDoc(
+      doc(db, 'users', user.uid),
+      {
+        uid: user.uid,
+        email: cleanEmail,
+        username: cleanEmail.split('@')[0],
+        createdAt: new Date().toISOString(),
+      },
+      { merge: true }
+    );
     console.log('Firestore saved!');
 
     Alert.alert('Success', 'Account created!');

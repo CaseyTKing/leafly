@@ -19,6 +19,7 @@ import { ScreenFooter } from '../static/screenFooter';
 import { AeroBackdrop } from '../static/aeroBackdrop';
 import { PlantAssistantModal } from '../static/plantAssistant';
 import { getSensors, batteryLevel } from '../static/sensors';
+import { SyncNotice } from '../static/syncNotice';
 
 const WEEKDAYS = [
   'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
@@ -210,6 +211,7 @@ export default function DashboardScreen() {
             <Text style={styles.askAiButtonText}>Ask Willow</Text>
           </TouchableOpacity>
         </View>
+        <SyncNotice />
 
         <WeatherCard onPress={() => navigation.navigate('Weather')} />
 
