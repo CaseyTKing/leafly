@@ -1,0 +1,44 @@
+rules_version = '2';
+
+// Leafly Firestore rules. Deploy with:
+//   firebase deploy --only firestore:rules
+//
+// The only collection is `users/{uid}`: one doc per account, holding the
+// sign-up profile and the synced plants/settings (static/cloudMirror.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      // Fields the app is allowed to change. Anything else is server-only:
+      // in particular a future `entitlement` field (the paid plan, written
+      // by a billing webhook) can never be set or changed from a device.
+      function changesOnlyClientFields() {
+        return request.resource.data
+          .diff(resource == null ? {} : resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'uid', 'email', 'username', 'createdAt',
+            'plants', 'plantsDeleted', 'plantsUpdatedAt',
+            'settings', 'settingsUpdatedAt'
+          ]);
+      }
+
+      function hasValidShape() {
+        let d = request.resource.data;
+        return (!('uid' in d) || d.uid == uid)
+          && (!('plants' in d) || d.plants is list)
+          && (!('plantsDeleted' in d) || d.plantsDeleted is map)
+          && (!('settings' in d) || d.settings is map);
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && changesOnlyClientFields() && hasValidShape();
+    }
+
+    // Everything else is closed by default (no other match blocks).
+  }
+}
