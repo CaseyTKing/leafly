@@ -38,7 +38,10 @@ export async function searchPlants(query, { signal } = {}) {
     `${BASE_URL}/species-list?key=${API_KEY}&q=${encodeURIComponent(query)}`,
     { signal }
   );
-  const data = json.data; // array of { id, common_name, scientific_name, ... }
+  // Array of { id, common_name, scientific_name, ... }. Anything else (an
+  // error body, a quota message) is treated as no results and not cached.
+  if (!Array.isArray(json?.data)) return [];
+  const data = json.data.filter(row => row && row.id != null);
   searchCache.set(key, data);
   return data;
 }
@@ -47,6 +50,9 @@ export async function getPlantDetails(id) {
   if (detailsCache.has(id)) return detailsCache.get(id);
 
   const json = await fetchJson(`${BASE_URL}/species/details/${id}?key=${API_KEY}`);
+  if (!json || typeof json !== 'object' || Array.isArray(json)) {
+    throw new Error('Unexpected species details response');
+  }
   detailsCache.set(id, json);
   return json;
 }

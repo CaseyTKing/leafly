@@ -292,7 +292,7 @@ export default function DashboardScreen() {
 
 function orderEntries(entries, sortBy) {
   if (sortBy === 'name') {
-    return [...entries].sort((a, b) => a.plant.name.localeCompare(b.plant.name));
+    return [...entries].sort((a, b) => (a.plant.name ?? '').localeCompare(b.plant.name ?? ''));
   }
   if (sortBy === 'recent') {
     return [...entries].sort(

@@ -222,7 +222,7 @@ function FactsCard({ plant }) {
   const rows = [
     {
       label: 'Sunlight',
-      value: sunlight?.length ? sunlight.join(', ') : 'No data available',
+      value: Array.isArray(sunlight) && sunlight.length ? sunlight.join(', ') : 'No data available',
     },
     { label: 'Life cycle', value: cycle ?? 'Unknown' },
     {
@@ -233,7 +233,7 @@ function FactsCard({ plant }) {
     { label: 'Toxic to humans', value: yesNo(poisonousToHumans), danger: !!poisonousToHumans },
     { label: 'Toxic to pets', value: yesNo(poisonousToPets), danger: !!poisonousToPets },
   ];
-  if (pruningMonths?.length) {
+  if (Array.isArray(pruningMonths) && pruningMonths.length) {
     rows.push({ label: 'Pruning months', value: pruningMonths.join(', ') });
   }
 

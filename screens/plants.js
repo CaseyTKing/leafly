@@ -157,7 +157,7 @@ export default function PlantsScreen() {
   async function handleSelectPlant(item) {
     try {
       const details = await getPlantDetails(item.id);
-      const newPlant = buildPlant(details);
+      const newPlant = buildPlant(details, item);
 
       addPlant(newPlant);
       setQuery('');
