@@ -14,7 +14,8 @@ import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Sprout, Search, MapPin, Plus } from 'lucide-react-native';
 import { useStyles, useThemeColors } from '../static/settingsStore';
-import { searchPlants, getPlantDetails } from '../static/perenual';
+import { getPlantDetails } from '../static/perenual';
+import { usePlantSearch } from '../static/usePlantSearch';
 import { buildPlant } from '../static/buildPlant';
 import { getAllPlantTypes } from '../static/plantType';
 import { usePlants } from '../static/plantsStore';
@@ -146,48 +147,12 @@ export default function PlantsScreen() {
   const { plants, addPlant, setPlantLocation } = usePlants();
 
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { results, loading, clearResults } = usePlantSearch(query);
   const [moving, setMoving] = useState(null); // plant currently being re-homed
 
   const groups = useMemo(() => groupPlantsByLocation(plants), [plants]);
   const locations = useMemo(() => getLocations(plants), [plants]);
   const onlyUnsorted = groups.length === 1 && groups[0].key === UNSORTED;
-
-  useEffect(() => {
-    const trimmed = query.trim();
-    // Skip 1-character queries — they return large, low-value result sets
-    // and cost a full round-trip for basically every keystroke.
-    if (trimmed.length < 2) {
-      setResults([]);
-      return;
-    }
-
-    let active = true;
-    const controller = new AbortController();
-    setLoading(true);
-
-    const timer = setTimeout(async () => {
-      try {
-        const data = await searchPlants(trimmed, { signal: controller.signal });
-        if (active) setResults(data ?? []);
-      } catch (err) {
-        if (err.name === 'AbortError') return; // superseded by a newer search
-        console.error('Search error:', err);
-        if (active) setResults([]);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }, 400);
-
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      // Cancel the in-flight request (if any) so it stops competing for
-      // bandwidth with whatever search supersedes it.
-      controller.abort();
-    };
-  }, [query]);
 
   async function handleSelectPlant(item) {
     try {
@@ -196,7 +161,7 @@ export default function PlantsScreen() {
 
       addPlant(newPlant);
       setQuery('');
-      setResults([]);
+      clearResults();
       Keyboard.dismiss();
     } catch (err) {
       console.error('Failed to fetch plant details:', err);
