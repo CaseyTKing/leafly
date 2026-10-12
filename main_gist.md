@@ -96,8 +96,10 @@ a bar + value. Respects the user's *Percent* vs *Dry / Moist / Wet* setting.
 - **Account** — change email / password (stubbed), **sign out** and **delete
   account** (both real Firebase calls).
 - **Measurements** — temperature °C/°F, moisture Percent vs band, date format.
-- **Notifications** — watering reminders, sensor/low-battery alerts, quiet hours,
-  per-plant vs daily-digest style (toggles are stored; delivery not wired yet).
+- **Notifications** — watering reminders (local notifications, per plant or a
+  9am daily digest, quiet hours 10pm–8am respected), sensor/low-battery alerts
+  (stored only — needs the hardware). Permission is asked when reminders are
+  switched on.
 - **Preferences** — light/dark **theme** (fully functional, repaints the app),
   plant sort order, default indoor/outdoor filter, location (postcode).
 - **About** — replay the **tutorial**, support links (stubbed).
@@ -317,7 +319,6 @@ status-bar follow).
 - **Care history chart** — synthetic 14-day series.
 - **Subscriptions** — no payments; plan is a local setting.
 - **Store products** — placeholder catalogue, "Coming soon" alerts.
-- **Notification delivery** — toggles are stored but nothing is scheduled.
 - Settings stubs: change email/password, FAQ, report a bug, privacy policy,
   terms of service.
 - **Website account page** — browser-only demo, no real auth.
@@ -328,7 +329,7 @@ status-bar follow).
 
 - Real moisture-sensor hardware + Bluetooth pairing and sync.
 - A real store and billing backend.
-- Push notifications / reminder scheduling.
+- Sensor alerts (needs the hardware). Server-sent push notifications.
 - Automatic watering schedules, room-by-room dashboards, AI plant-health
   diagnostics (the Canopy-tier features).
 - Shared households / multi-user.

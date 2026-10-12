@@ -20,6 +20,8 @@ jest.mock('../static/settingsStore', () => {
 });
 jest.mock('../static/plantsStore', () => ({ PlantsProvider: ({ children }) => children }));
 jest.mock('../static/tutorial', () => ({ TutorialOverlay: () => null }));
+jest.mock('../static/useReminders', () => ({ useReminders: () => {} }));
+jest.mock('../static/useReminderTaps', () => ({ useReminderTaps: () => {} }));
 function mockScreen(name) {
   const MockScreen = () => {
     const { Text: T } = require('react-native');

@@ -16,6 +16,7 @@ import { auth } from '../static/firebase';
 import { useAuth } from '../static/authStore';
 import { deleteAccount } from '../static/deleteAccount';
 import { usePlants } from '../static/plantsStore';
+import { useReminderToggle } from '../static/useReminderToggle';
 import { useSettings, useStyles, useThemeColors, useTutorial } from '../static/settingsStore';
 import { ToggleRow, OptionRow } from '../static/settingsControls';
 import { ScreenFooter } from '../static/screenFooter';
@@ -80,6 +81,7 @@ export default function SettingsScreen() {
   // Settings live in the app-wide store so the theme choice repaints everything.
   const { settings, setSetting: set, flush: flushSettings } = useSettings();
   const { flush: flushPlants } = usePlants();
+  const reminders = useReminderToggle();
   const { startTutorial } = useTutorial();
 
   const [openModal, setOpenModal] = useState(null);
@@ -362,12 +364,24 @@ export default function SettingsScreen() {
       >
         <ToggleRow
           label="Watering reminders"
-          value={settings.wateringReminders}
-          onValueChange={set('wateringReminders')}
+          value={reminders.wateringReminders}
+          onValueChange={reminders.setWateringReminders}
         />
+        {reminders.blocked ? (
+          <TouchableOpacity
+            onPress={() => reminders.setWateringReminders(true)}
+            style={styles.settingBlock}
+            accessibilityRole="button"
+          >
+            <Text style={styles.overdueWarning}>
+              Leafly isn’t allowed to send notifications yet, so reminders can’t be delivered.
+              Tap to allow them.
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         <ToggleRow
-          label="Sensor offline / low battery"
+          label="Sensor offline / low battery (needs a Leafly sensor)"
           value={settings.sensorAlerts}
           onValueChange={set('sensorAlerts')}
         />

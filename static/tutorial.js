@@ -13,6 +13,7 @@ import {
   ChevronDown,
 } from 'lucide-react-native';
 import { useSettings, useStyles, useTutorial } from './settingsStore';
+import { useReminderToggle } from './useReminderToggle';
 import { ToggleRow, OptionRow } from './settingsControls';
 
 // Global tutorial overlay. Its open/step state lives in SettingsProvider
@@ -134,7 +135,7 @@ export const TUTORIAL_STEPS = [
       'quiet hours and alerts.',
     controls: [
       { type: 'toggle', key: 'wateringReminders', label: 'Watering reminders' },
-      { type: 'toggle', key: 'sensorAlerts', label: 'Sensor offline / low battery' },
+      { type: 'toggle', key: 'sensorAlerts', label: 'Sensor offline / low battery (needs a Leafly sensor)' },
       { type: 'toggle', key: 'quietHours', label: 'Quiet hours (10pm – 8am)' },
       {
         type: 'option',
@@ -160,6 +161,7 @@ export const TUTORIAL_STEPS = [
 export function TutorialOverlay() {
   const styles = useStyles();
   const { settings, colors, setSetting: set } = useSettings();
+  const reminders = useReminderToggle();
   const { tutorialStep, setTutorialStep, endTutorial } = useTutorial();
 
   const visible = tutorialStep !== null;
@@ -238,7 +240,12 @@ export function TutorialOverlay() {
                           key={ctrl.key}
                           label={ctrl.label}
                           value={settings[ctrl.key]}
-                          onValueChange={set(ctrl.key)}
+                          onValueChange={
+                            // Turning reminders on asks for permission.
+                            ctrl.key === 'wateringReminders'
+                              ? reminders.setWateringReminders
+                              : set(ctrl.key)
+                          }
                         />
                       ) : (
                         <OptionRow

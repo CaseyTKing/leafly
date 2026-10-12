@@ -6,6 +6,7 @@ import {
   NavigationContainer,
   DefaultTheme,
   DarkTheme,
+  useNavigationContainerRef,
 } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -15,6 +16,8 @@ import { PlantsProvider } from './static/plantsStore';
 import { SettingsProvider, useSettings, useThemeColors } from './static/settingsStore';
 import { TutorialOverlay } from './static/tutorial';
 import { ErrorBoundary } from './static/errorBoundary';
+import { useReminders } from './static/useReminders';
+import { useReminderTaps } from './static/useReminderTaps';
 import WelcomeScreen from './screens/welcome';
 import LoginScreen from './screens/logIn';
 import SignupScreen from './screens/signUp';
@@ -80,6 +83,11 @@ function MainTabs() {
 export function RootNavigator() {
   const { theme, colors } = useSettings();
   const { signedIn, initializing } = useAuth();
+  const navigationRef = useNavigationContainerRef();
+  // Keep scheduled watering reminders in step with plants and settings, and
+  // open the plant when one is tapped.
+  useReminders();
+  useReminderTaps(navigationRef, signedIn);
 
   // Native UI (alerts, keyboard, pickers) follows the in-app theme setting
   // rather than the phone's. Needs `userInterfaceStyle: "automatic"` in
@@ -113,7 +121,7 @@ export function RootNavigator() {
   };
 
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer ref={navigationRef} theme={navTheme}>
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack.Navigator
         screenOptions={{
