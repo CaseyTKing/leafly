@@ -12,7 +12,7 @@ import { Leaf, RadioTower, Zap, Sparkles } from 'lucide-react-native';
 import { useStyles, useThemeColors, useSettings } from '../static/settingsStore';
 import { usePlants } from '../static/plantsStore';
 import { useWeather, formatTemperature } from '../static/useWeather';
-import { sortByThirst } from '../static/watering';
+import { sortByThirst, splitForDashboard } from '../static/watering';
 import { PlantTypeBadge } from '../static/plantBadge';
 import { EmptyState } from '../static/emptyState';
 import { ScreenFooter } from '../static/screenFooter';
@@ -174,7 +174,7 @@ export default function DashboardScreen() {
   const { plants, waterPlant, hydrated } = usePlants();
   const [assistantOpen, setAssistantOpen] = useState(false);
 
-  const { thirsty, upcoming } = useMemo(() => {
+  const { thirsty, upcoming, noSchedule } = useMemo(() => {
     const filtered =
       settings.defaultFilter === 'all'
         ? plants
@@ -182,10 +182,11 @@ export default function DashboardScreen() {
             settings.defaultFilter === 'indoor' ? p.indoor : !p.indoor
           );
 
-    const sorted = sortByThirst(filtered);
+    const groups = splitForDashboard(sortByThirst(filtered));
     return {
-      thirsty: orderEntries(sorted.filter(e => e.status.needsWater), settings.sortBy),
-      upcoming: orderEntries(sorted.filter(e => !e.status.needsWater), settings.sortBy).slice(0, 3),
+      thirsty: orderEntries(groups.thirsty, settings.sortBy),
+      upcoming: orderEntries(groups.upcoming, settings.sortBy).slice(0, 3),
+      noSchedule: orderEntries(groups.noSchedule, settings.sortBy),
     };
   }, [plants, settings.defaultFilter, settings.sortBy]);
 
@@ -249,6 +250,23 @@ export default function DashboardScreen() {
                 status={entry.status}
                 onOpen={openDetails}
                 last={i === upcoming.length - 1}
+              />
+            ))}
+          </View>
+        )}
+
+        {/* Species with no known watering interval: listed so they aren't
+            lost, but never in "Needs water" since we can't say when. */}
+        {noSchedule.length > 0 && (
+          <View style={styles.dashboardCard}>
+            <Text style={styles.dashboardSectionTitle}>No watering schedule</Text>
+            {noSchedule.map((entry, i) => (
+              <PlantRow
+                key={entry.plant.id}
+                plant={entry.plant}
+                status={entry.status}
+                onOpen={openDetails}
+                last={i === noSchedule.length - 1}
               />
             ))}
           </View>

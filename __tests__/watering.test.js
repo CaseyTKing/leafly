@@ -1,4 +1,5 @@
 import { parseWateringDays } from '../static/perenual';
+import { getWateringStatus, sortByThirst, splitForDashboard } from '../static/watering';
 
 describe('H4: parseWateringDays respects the benchmark unit', () => {
   it('converts a weekly range to days', () => {
@@ -32,5 +33,54 @@ describe('H4: parseWateringDays respects the benchmark unit', () => {
 
   it('returns null for an unknown unit rather than guessing', () => {
     expect(parseWateringDays({ value: '2', unit: 'fortnights' })).toBeNull();
+  });
+});
+
+const NOW = new Date('2026-10-12T12:00:00Z');
+const daysAgo = n => new Date(NOW.getTime() - n * 86400000).toISOString();
+
+describe('M3: plants without a watering interval', () => {
+  it('are not in "Needs water" once watered', () => {
+    const s = getWateringStatus({ wateringIntervalDays: null, lastWateredAt: daysAgo(0) }, NOW);
+    expect(s.needsWater).toBe(false);
+  });
+
+  it('are not in "Needs water" before they have been watered either', () => {
+    const s = getWateringStatus({ wateringIntervalDays: null, lastWateredAt: null }, NOW);
+    expect(s.needsWater).toBe(false);
+    expect(s.state).toBe('noSchedule');
+  });
+
+  it('get their own dashboard group instead of "Needs water" or "Coming up"', () => {
+    const plants = [
+      { id: 'thirsty', wateringIntervalDays: 3, lastWateredAt: daysAgo(5) },
+      { id: 'fine', wateringIntervalDays: 7, lastWateredAt: daysAgo(1) },
+      { id: 'noSchedule', wateringIntervalDays: null, lastWateredAt: daysAgo(1) },
+    ];
+    const { thirsty, upcoming, noSchedule } = splitForDashboard(sortByThirst(plants, NOW));
+    expect(thirsty.map(e => e.plant.id)).toEqual(['thirsty']);
+    expect(upcoming.map(e => e.plant.id)).toEqual(['fine']);
+    expect(noSchedule.map(e => e.plant.id)).toEqual(['noSchedule']);
+  });
+});
+
+describe('getWateringStatus', () => {
+  it('asks for a first watering when the interval is known but it was never watered (H7)', () => {
+    const s = getWateringStatus({ wateringIntervalDays: 7, lastWateredAt: null }, NOW);
+    expect(s.needsWater).toBe(true);
+    expect(s.state).toBe('unwatered');
+  });
+
+  it('leaves the "Water" button working: watering moves it out of Needs water', () => {
+    const s = getWateringStatus({ wateringIntervalDays: 7, lastWateredAt: NOW.toISOString() }, NOW);
+    expect(s.needsWater).toBe(false);
+  });
+
+  it('reports overdue / today / soon / ok', () => {
+    const at = (interval, ago) => getWateringStatus({ wateringIntervalDays: interval, lastWateredAt: daysAgo(ago) }, NOW).state;
+    expect(at(3, 5)).toBe('overdue');
+    expect(at(3, 3)).toBe('today');
+    expect(at(3, 1)).toBe('soon');
+    expect(at(10, 1)).toBe('ok');
   });
 });

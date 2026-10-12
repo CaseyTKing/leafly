@@ -9,16 +9,31 @@ const plural = n => (Math.abs(n) === 1 ? '' : 's');
  * Work out where a plant sits in its watering cycle.
  * Returns { state, daysUntil, needsWater, label, sortKey }.
  * Lower sortKey = thirstier (sort ascending to put the thirstiest first).
+ *
+ * States: 'noSchedule' (species has no known interval — we can't say when
+ * it needs water, so it never counts as thirsty), 'unwatered' (interval
+ * known, never watered in the app — tapping Water starts the cycle),
+ * 'overdue', 'today', 'soon' (≤ 2 days), 'ok'.
  */
 export function getWateringStatus(plant, now = new Date()) {
   const { lastWateredAt, wateringIntervalDays } = plant ?? {};
 
-  if (!lastWateredAt || !wateringIntervalDays) {
+  if (!wateringIntervalDays) {
     return {
-      state: 'unknown',
+      state: 'noSchedule',
+      daysUntil: null,
+      needsWater: false,
+      label: 'No watering schedule for this species',
+      sortKey: Infinity,
+    };
+  }
+
+  if (!lastWateredAt) {
+    return {
+      state: 'unwatered',
       daysUntil: null,
       needsWater: true,
-      label: 'No watering schedule yet',
+      label: 'Not watered yet — tap Water to start its schedule',
       sortKey: 0.5, // just behind "due today"
     };
   }
@@ -65,4 +80,21 @@ export function sortByThirst(plants, now = new Date()) {
   return plants
     .map(plant => ({ plant, status: getWateringStatus(plant, now) }))
     .sort((a, b) => a.status.sortKey - b.status.sortKey);
+}
+
+/**
+ * Split sortByThirst() output into the Dashboard's groups: plants that need
+ * water now, plants on a schedule that don't yet, and plants with no
+ * schedule at all (shown separately so they aren't stuck in "Needs water").
+ */
+export function splitForDashboard(entries) {
+  const thirsty = [];
+  const upcoming = [];
+  const noSchedule = [];
+  entries.forEach(e => {
+    if (e.status.state === 'noSchedule') noSchedule.push(e);
+    else if (e.status.needsWater) thirsty.push(e);
+    else upcoming.push(e);
+  });
+  return { thirsty, upcoming, noSchedule };
 }
