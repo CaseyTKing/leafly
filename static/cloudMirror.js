@@ -34,11 +34,20 @@ function withTimeout(promise, ms, label) {
 // Firestore rejects `undefined` field values; JSON round-tripping drops them.
 const clean = v => JSON.parse(JSON.stringify(v));
 
+// Accounts being deleted. Syncs for these uids are refused, so a sync that
+// was already queued can't re-create `users/{uid}` after it's deleted. The
+// check runs inside the transaction, which Firestore re-runs if the doc
+// changes underneath it, so an in-flight sync is stopped too.
+const suspended = new Set();
+export const suspendSync = uid => suspended.add(uid);
+export const resumeSync = uid => suspended.delete(uid);
+
 async function syncField(uid, label, reconcile) {
-  if (!uid) return { ok: false };
+  if (!uid || suspended.has(uid)) return { ok: false };
   try {
     const data = await withTimeout(
       runTransaction(db, async tx => {
+        if (suspended.has(uid)) throw new Error('sync suspended (account being deleted)');
         const ref = doc(db, 'users', uid);
         const snap = await tx.get(ref);
         const { merged, fields } = reconcile(snap.exists() ? snap.data() : null);

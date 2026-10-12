@@ -11,12 +11,10 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { signOut, deleteUser } from 'firebase/auth';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { signOut } from 'firebase/auth';
 import { Settings as SettingsIcon, ChevronRight } from 'lucide-react-native';
-import { auth, db } from '../static/firebase';
-import { userScopeKeys } from '../static/userScope';
+import { auth } from '../static/firebase';
+import { deleteAccount } from '../static/deleteAccount';
 import { useSettings, useStyles, useThemeColors, useTutorial } from '../static/settingsStore';
 import { ToggleRow, OptionRow } from '../static/settingsControls';
 import { ScreenFooter } from '../static/screenFooter';
@@ -83,7 +81,10 @@ export default function SettingsScreen() {
 
   const [openModal, setOpenModal] = useState(null);
 
-  const closeModal = () => setOpenModal(null);
+  const closeModal = () => {
+    setOpenModal(null);
+    setConfirmingDelete(false);
+  };
 
   const goToWelcome = () =>
     (navigation.getParent() ?? navigation).reset({
@@ -109,6 +110,16 @@ export default function SettingsScreen() {
     ]);
   };
 
+  // Deleting needs the password: Firebase only allows it after a recent
+  // sign-in, and re-authenticating up front means a failure deletes nothing
+  // (see static/deleteAccount.js).
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  // The password form replaces the Account sheet's buttons rather than
+  // opening a second modal (iOS can't present one while another dismisses).
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
   const handleDeleteAccount = () => {
     Alert.alert(
       'Delete account',
@@ -116,46 +127,44 @@ export default function SettingsScreen() {
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'Continue',
           style: 'destructive',
-          onPress: async () => {
-            const user = auth.currentUser;
-            if (!user) return goToWelcome();
-            const { uid } = user;
-
-            // Delete the Firestore doc first, while the auth token is still
-            // valid — once deleteUser() resolves we're signed out and the
-            // rules on users/{uid} would reject the write.
-            try {
-              await deleteDoc(doc(db, 'users', uid));
-            } catch (e) {
-              Alert.alert(
-                'Could not delete account',
-                'Something went wrong reaching the server. Check your connection and try again.'
-              );
-              return;
-            }
-
-            try {
-              await deleteUser(user);
-            } catch (e) {
-              // The account still exists (and the stores will recreate the
-              // doc on the next change) — the user retries after signing in
-              // again.
-              Alert.alert(
-                'Please sign in again',
-                'For security, deleting your account requires a recent sign-in. Sign out, log back in, and try again.'
-              );
-              return;
-            }
-
-            // Account is gone — drop this user's on-device cache too.
-            await AsyncStorage.multiRemove(userScopeKeys(uid)).catch(() => {});
-            goToWelcome();
+          onPress: () => {
+            if (!auth.currentUser) return goToWelcome();
+            setDeletePassword('');
+            setDeleteError(null);
+            setConfirmingDelete(true);
           },
         },
       ]
     );
+  };
+
+  const confirmDeleteAccount = async () => {
+    const user = auth.currentUser;
+    if (!user) return goToWelcome();
+    setDeleting(true);
+    setDeleteError(null);
+    const res = await deleteAccount(user, deletePassword);
+    setDeleting(false);
+    if (res.ok) {
+      closeModal();
+      goToWelcome();
+      return;
+    }
+    if (res.step === 'reauth') {
+      setDeleteError(
+        res.code === 'auth/wrong-password' || res.code === 'auth/invalid-credential'
+          ? 'That password is incorrect. Nothing was deleted.'
+          : 'Could not confirm your password. Check your connection and try again. Nothing was deleted.'
+      );
+    } else if (res.step === 'data') {
+      setDeleteError('Could not reach the server. Check your connection and try again. Nothing was deleted.');
+    } else {
+      setDeleteError(
+        'Your cloud data was removed but the account could not be deleted. Try again; your plants are still on this phone and will re-sync if you keep the account.'
+      );
+    }
   };
 
   const comingSoon = feature =>
@@ -220,32 +229,68 @@ export default function SettingsScreen() {
         onClose={closeModal}
         title="Account Settings"
       >
-        <TouchableOpacity
-          style={styles.settingsActionButton}
-          onPress={() => comingSoon('Change email')}
-        >
-          <Text style={styles.settingsActionText}>Change email</Text>
-        </TouchableOpacity>
+        {confirmingDelete ? (
+          <>
+            <View style={[styles.settingBlock, styles.settingsActionLast]}>
+              <Text style={styles.settingLabel}>Enter your password to delete your account</Text>
+              <TextInput
+                style={styles.settingsInput}
+                placeholder="Password"
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={deletePassword}
+                onChangeText={setDeletePassword}
+                editable={!deleting}
+              />
+              {deleteError ? <Text style={styles.overdueWarning}>{deleteError}</Text> : null}
+            </View>
 
-        <TouchableOpacity
-          style={styles.settingsActionButton}
-          onPress={() => comingSoon('Change password')}
-        >
-          <Text style={styles.settingsActionText}>Change password</Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.settingsActionButton,
+                styles.settingsActionLast,
+                styles.dangerAction,
+                (deleting || !deletePassword) && styles.buttonDisabled,
+              ]}
+              onPress={confirmDeleteAccount}
+              disabled={deleting || !deletePassword}
+            >
+              <Text style={[styles.settingsActionText, styles.dangerActionText]}>
+                {deleting ? 'Deleting…' : 'Delete my account'}
+              </Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <TouchableOpacity
+              style={styles.settingsActionButton}
+              onPress={() => comingSoon('Change email')}
+            >
+              <Text style={styles.settingsActionText}>Change email</Text>
+            </TouchableOpacity>
 
-        <TouchableOpacity style={styles.settingsActionButton} onPress={handleSignOut}>
-          <Text style={styles.settingsActionText}>Sign out</Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.settingsActionButton}
+              onPress={() => comingSoon('Change password')}
+            >
+              <Text style={styles.settingsActionText}>Change password</Text>
+            </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.settingsActionButton, styles.settingsActionLast, styles.dangerAction]}
-          onPress={handleDeleteAccount}
-        >
-          <Text style={[styles.settingsActionText, styles.dangerActionText]}>
-            Delete account
-          </Text>
-        </TouchableOpacity>
+            <TouchableOpacity style={styles.settingsActionButton} onPress={handleSignOut}>
+              <Text style={styles.settingsActionText}>Sign out</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.settingsActionButton, styles.settingsActionLast, styles.dangerAction]}
+              onPress={handleDeleteAccount}
+            >
+              <Text style={[styles.settingsActionText, styles.dangerActionText]}>
+                Delete account
+              </Text>
+            </TouchableOpacity>
+          </>
+        )}
       </SettingsModal>
 
       {/* ---------- MEASUREMENTS ---------- */}
