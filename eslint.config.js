@@ -19,6 +19,8 @@ module.exports = defineConfig([
         expect: 'readonly',
         beforeEach: 'readonly',
         afterEach: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
         __dirname: 'readonly',
       },
     },
