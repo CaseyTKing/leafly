@@ -392,17 +392,17 @@ Severity follows the brief. **Confirmed** = verified in code or tool output. **S
 
 ## 5. Fix status
 
-Branch `fix/audit-2026-10-12` (from `main` @ `3b39281`), not pushed. One commit per ID, and every change is logged in the vault `Changelog.md`. Final checks: `npm test` 97/97 passing (23 suites); `npm run lint` **6 errors, 0 warnings** (baseline was 6 errors, 7 warnings; the 6 are pre-existing unescaped `'` in JSX ×5 and a missing display name on `App.js` `tabIcon`); `npx expo install --check` up to date; `npx expo export` succeeds.
+Branch `fix/audit-2026-10-12` (from `main` @ `3b39281`), not pushed. One commit per ID, and every change is logged in the vault `Changelog.md`. Final checks (after the second round, 2026-10-12): `npm test` 139/139 passing (29 suites); `npm run lint` **5 errors, 0 warnings** (baseline was 6 errors, 7 warnings; the 5 left are pre-existing: unescaped `'` in JSX ×4 and a missing display name on `App.js` `tabIcon`); `npx expo install --check` up to date; `npx expo export` succeeds and **contains neither API key**.
 
 | ID | Status | Commit | Notes |
 |---|---|---|---|
-| C1 | **Deferred** (needs your OK) | — | Needs Cloud Functions, which needs the Blaze plan. Verified after export: **both the Gemini and Perenual key values are present in the iOS and Android bundles.** Rotate the Gemini key before any build is shared. |
+| C1 | Fixed (not deployed) | `75f773f` | `functions/`: authenticated `askWillow` / `searchPlants` / `plantDetails` callables (europe-west2), keys from Secret Manager, per-user daily quotas, shared Firestore cache for Perenual. App reads no key. **Verified:** neither key value appears in `npx expo export` output. **You:** rotate keys, set secrets, deploy. |
 | C2 | Fixed | `4b4f8ae` | Sync returns `{ok,data}`. A real account never gets seed plants. A failed first pull isn't saved locally. Missing doc = `[]`. Settings fixed the same way. Tests failed first. |
-| H1 | Partially fixed | `b71f366` | `firestore.rules` + `firebase.json` + `.firebaserc` written, **not deployed** and not emulator-tested (no Java). `subscriptionPlan` is still in client-writable `settings` (depends on M7 and a billing backend). |
+| H1 | Partially fixed | `b71f366`, `75f773f` | `firestore.rules` written (also denies the functions' `usage` / `perenualCache` collections to clients), **not deployed**, not emulator-tested (no Java). `subscriptionPlan` stays client-set until billing exists (M7). |
 | H2 | Partially fixed | `4b4f8ae` | Per-plant last-writer-wins merge with tombstones, in a transaction. Syncs on launch, foreground, change and offline retry. Still one array in one doc (1 MiB ceiling); no subcollection or `onSnapshot`. |
 | H3 | Fixed | `4290acc` | Password re-auth first (nothing deleted if it fails). Sync is suspended so a queued push can't re-create the doc. |
 | H4 | Fixed | `0bb2953` | Unit-aware (day/week/month). Plants added earlier keep their old interval. |
-| H5 | **Needs your decision** | — | Build reminders with `expo-notifications`, or hide the Notifications settings for now? |
+| H5 | Fixed | `5b75840` | Built with `expo-notifications ~0.32.17`: per-plant or 9am daily digest, quiet hours, cancel-then-reschedule (no duplicates or orphans), cancelled on sign-out, permission asked only when switched on, tap opens the plant. Needs a new native build. |
 | H6 | Fixed | `a1e71fb` | No prompt on mount; "Use my location" button; Settings postcode fallback; no California fallback; coords rounded; when-in-use only in `app.json`. Regenerate `ios/` (`npx expo prebuild --clean`). |
 | H7 | Fixed | `4687153` | `lastWateredAt: null`. The optional "when did you last water it?" prompt wasn't added. |
 | M1 | Fixed | `1874491` | Only account creation can fail sign-up. Profile, doc and verification are best-effort (5 s cap). |
@@ -411,13 +411,13 @@ Branch `fix/audit-2026-10-12` (from `main` @ `3b39281`), not pushed. One commit 
 | M4 | Fixed | `8f999ec` | Ref guard + row spinner + "Couldn't add plant" alert. |
 | M5 | Fixed | `89c8c2d` | |
 | M6 | Fixed | `7f45f05` | 30-min expiry, foreground refresh, pull-to-refresh. |
-| M7 | **Needs your decision** | — | Remove the free plan switcher, or keep it as a labelled demo? Plant-cap enforcement waits on this. |
+| M7 | Fixed (switcher kept as test mode) | `16c540f` | Your call: keep the switcher, labelled "Test mode". All plan checks go through `canAddPlant` / `hasCareHistory`; free plan capped at 3 plants. Before real billing, the plan id must come from a server-written `entitlement` (H1). |
 | M8 | Fixed | `8d6fe0c` | "Remove plant" on Details, with confirm. |
 | M9 | Fixed | `abd97c8` | Normalised at the boundary. Based on documented payload shapes; the live API wasn't called. |
-| M10 | Partially fixed | `c77762d` | Details persisted 30 days; debounce 700 ms. Shared key and per-user limits depend on C1. |
+| M10 | Fixed | `c77762d`, `75f773f` | On-device details cache + 700 ms debounce, then (C1) a server-side shared cache and per-user daily limits; the shared key no longer ships. |
 | M11 | Fixed | `6c25aa5` | Re-mount recovery; no `expo-updates` reload (would add a native dependency). |
 | M12 | Fixed | `f84033d` | Forgot password, Change password via reset link, verification email. "Change email" still stubbed. |
-| M13 | Partially fixed | `fbdefe1` | `expo ~54.0.37`, gesture-handler `~2.28.0` declared, `npm audit fix` (no `--force`): 74 → 61, **0 critical**. The rest need the SDK 57 upgrade (your decision). |
+| M13 | Partially fixed (upgrade on hold) | `fbdefe1` | 0 critical advisories. The rest need the SDK 54 → 57 upgrade, which you've put on hold. |
 | M14 | Fixed | `8043362` | jest-expo + RNTL + eslint-config-expo; `test`/`lint` scripts. 97 tests now. |
 | L1 | Fixed | `a44e386` | |
 | L2 | Fixed | `8cbc750` | `logError` is dev-only. "Key missing" setup warnings kept (they contain no secrets). |
@@ -425,7 +425,7 @@ Branch `fix/audit-2026-10-12` (from `main` @ `3b39281`), not pushed. One commit 
 | L4 | Fixed | `a75f7bc` | |
 | L5 | Fixed | `4a39dbc` | |
 | L6 | Fixed | `b74eed8` | |
-| L7 | Partially fixed | `c430690` | Dead imports and export removed, `hashString` shared, website plan drift test. Not done: hiding do-nothing settings (`dateFormat`; `quietHours`/`notificationStyle` go with H5). |
+| L7 | Fixed | `c430690`, `75c67e2` | Dead imports and export removed, `hashString` shared, website plan drift test; Date format setting now drives the Dashboard date and Details dates. Only "Sensor alerts" remains inert, labelled as needing a sensor. |
 | L8 | Fixed | `27623ad` | |
 | L9 | Partially fixed | `01e73e3` | `userInterfaceStyle: automatic` + `Appearance.setColorScheme`. **You:** real bundle id and Android package. |
 | L10 | Fixed | `2bb2d6b` | `flush()` on background and before sign-out. |
@@ -433,9 +433,12 @@ Branch `fix/audit-2026-10-12` (from `main` @ `3b39281`), not pushed. One commit 
 | L12 | Partially fixed | `02f8385`, `1511078` | Errors filtered, 10-turn cap, in-app Gemini disclosure. The privacy policy itself is still "coming soon". |
 | L13 | Fixed | `c18f77a` | |
 | L14 | Fixed | `92533f1` | |
-| L15 | **Needs your decision** | — | Relabel or remove the website demo login? |
+| L15 | Fixed | `cc22f2f` | Relabelled as "Account demo" throughout, with a "not the real sign-in, don't use your real password" banner and autofill off. |
 
 ### Only you can do
-- Rotate the Gemini and Perenual keys (both are in exported bundles).
-- Deploy the rules: `firebase deploy --only firestore:rules` (review `firestore.rules` first).
+- Rotate the Gemini and Perenual keys (old builds contained them).
+- `firebase login`, then set the new keys as secrets: `firebase functions:secrets:set GEMINI_KEY` and `… PERENUAL_KEY`.
+- Deploy (review `firestore.rules` and `functions/` first): `firebase deploy --only functions,firestore:rules`. Willow and plant search don't work in new builds until the functions are live.
+- Then delete the two `EXPO_PUBLIC_*` lines from `.env`.
+- Make a new native build (expo-notifications, location strings): `npx expo prebuild --clean` / EAS.
 - Set the real `ios.bundleIdentifier` and `android.package` in `app.json`.
