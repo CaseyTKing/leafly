@@ -5,6 +5,7 @@ import { useAuth } from '../static/authStore';
 import { AeroBackdrop } from '../static/aeroBackdrop';
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../static/firebase';
+import { authErrorMessage } from '../static/authErrors';
 
 
 export default function LoginScreen() {
@@ -25,25 +26,7 @@ export default function LoginScreen() {
       // The navigator switches to the app when auth state changes (App.js).
       await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch (error) {
-      let message = 'Something went wrong';
-      switch (error.code) {
-        case 'auth/user-not-found':
-          message = 'User not found';
-          break;
-        case 'auth/wrong-password':
-        case 'auth/invalid-credential':
-          message = 'Incorrect email or password';
-          break;
-        case 'auth/invalid-email':
-          message = 'Invalid email address';
-          break;
-        case 'auth/too-many-requests':
-          message = 'Too many attempts. Please try again later';
-          break;
-        default:
-          message = error.message;
-      }
-      Alert.alert('Login Error', message);
+      Alert.alert('Login Error', authErrorMessage(error));
     } finally {
       setLoading(false);
     }

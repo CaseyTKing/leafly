@@ -7,6 +7,7 @@ import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } 
 import { auth, db } from '../static/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { logError } from '../static/log';
+import { authErrorMessage } from '../static/authErrors';
 
 
 
@@ -45,21 +46,7 @@ const handleSignUp = async () => {
     ({ user } = await createUserWithEmailAndPassword(auth, cleanEmail, password));
   } catch (error) {
     logError('signUp', error);
-    let message = 'Something went wrong';
-    switch (error.code) {
-      case 'auth/email-already-in-use':
-        message = 'That email is already registered';
-        break;
-      case 'auth/invalid-email':
-        message = 'Invalid email address';
-        break;
-      case 'auth/weak-password':
-        message = 'Password is too weak';
-        break;
-      default:
-        message = error.message;
-    }
-    Alert.alert('Sign Up Error', message);
+    Alert.alert('Sign Up Error', authErrorMessage(error));
     setLoading(false);
     return;
   }
