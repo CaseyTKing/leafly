@@ -228,33 +228,35 @@
     function authHTML() {
       return [
         '<div class="section-head center">',
-        '  <span class="eyebrow">Your account</span>',
-        '  <h2>Log in to Leafly</h2>',
-        '  <p>Manage your plan and preferences from the web.</p>',
+        '  <span class="eyebrow">Account demo</span>',
+        '  <h2>Try the account demo</h2>',
+        '  <p>See how managing your plan and preferences will work. Your real ',
+        'Leafly account lives in the app.</p>',
         '</div>',
         '<div class="banner">',
         icon('info'),
-        '  <span>Demo account — details are saved to this browser only. ',
-        'Nothing is sent anywhere and no real account is created.</span>',
+        '  <span><strong>This is a demo, not the real Leafly sign-in.</strong> ',
+        'Don\'t use your real email or password; make them up. Nothing is sent ',
+        'anywhere and no real account is created. It\'s saved in this browser only.</span>',
         '</div>',
         '<div class="form-card glass glass-solid">',
         '  <div class="tabs" role="tablist">',
-        '    <button role="tab" data-tab="login" aria-selected="true">Log in</button>',
-        '    <button role="tab" data-tab="signup" aria-selected="false">Sign up</button>',
+        '    <button role="tab" data-tab="login" aria-selected="true">Demo log in</button>',
+        '    <button role="tab" data-tab="signup" aria-selected="false">Demo sign up</button>',
         '  </div>',
         '  <div data-msg></div>',
         '  <form data-form>',
         '    <div class="field">',
-        '      <label for="ac-email">Email</label>',
+        '      <label for="ac-email">Email (make one up)</label>',
         '      <input id="ac-email" name="email" type="email" ',
-        '        autocomplete="email" placeholder="example@Leafly.com" required>',
+        '        autocomplete="off" placeholder="demo@example.com" required>',
         '    </div>',
         '    <div class="field">',
-        '      <label for="ac-pass">Password</label>',
+        '      <label for="ac-pass">Password (not your real one, 6+ characters)</label>',
         '      <input id="ac-pass" name="password" type="password" ',
-        '        autocomplete="current-password" placeholder="Password" required>',
+        '        autocomplete="off" placeholder="anything-123" required>',
         '    </div>',
-        '    <button class="btn btn-block" type="submit" data-submit>Log in</button>',
+        '    <button class="btn btn-block" type="submit" data-submit>Enter the demo</button>',
         '  </form>',
         '</div>',
       ].join('');
@@ -265,7 +267,6 @@
       var tabs = mount.querySelectorAll('[data-tab]');
       var form = mount.querySelector('[data-form]');
       var submit = mount.querySelector('[data-submit]');
-      var passInput = mount.querySelector('#ac-pass');
       var msg = mount.querySelector('[data-msg]');
 
       tabs.forEach(function (t) {
@@ -274,11 +275,7 @@
           tabs.forEach(function (x) {
             x.setAttribute('aria-selected', String(x === t));
           });
-          submit.textContent = mode === 'login' ? 'Log in' : 'Create account';
-          passInput.setAttribute(
-            'autocomplete',
-            mode === 'login' ? 'current-password' : 'new-password'
-          );
+          submit.textContent = mode === 'login' ? 'Enter the demo' : 'Create demo account';
           msg.innerHTML = '';
         });
       });
@@ -498,14 +495,14 @@
         '<form class="inline-form" data-inline>',
         '  <div data-msg></div>',
         '  <div class="field">',
-        '    <label for="cur-pass">Current password</label>',
+        '    <label for="cur-pass">Current password (demo)</label>',
         '    <input id="cur-pass" name="current" type="password" ',
-        '      autocomplete="current-password" required>',
+        '      autocomplete="off" required>',
         '  </div>',
         '  <div class="field">',
-        '    <label for="new-pass">New password</label>',
+        '    <label for="new-pass">New password (demo)</label>',
         '    <input id="new-pass" name="next" type="password" ',
-        '      autocomplete="new-password" required>',
+        '      autocomplete="off" required>',
         '  </div>',
         '  <div style="display:flex; gap:10px;">',
         '    <button class="btn btn-sm" type="submit">Save password</button>',

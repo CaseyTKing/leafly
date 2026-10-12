@@ -8,7 +8,7 @@ website/
 ├── index.html        Home — app + hardware overview, how it works, plans teaser
 ├── products.html     Hardware — the moisture sensor, accessories, specs, "how it works"
 ├── plans.html        Plans — Sprout / Grove / Canopy, comparison table, FAQ
-├── account.html      Account — log in / sign up + manage plan, email, password, preferences
+├── account.html      Account demo — clearly labelled pretend log in / sign up + manage plan, email, password, preferences
 └── assets/
     ├── theme.css     Frutiger-Aero theme, ported key-for-key from the app's static/styles.js
     └── app.js        Theme toggle, mobile nav, and the demo account
@@ -52,7 +52,10 @@ authentication. A pretend session is stored in `localStorage` under
 `leafly:demo-account` (email, display name, plan, preferences) and every action
 mirrors the app:
 
-- Log in / sign up (any valid email + a 6+ char password)
+- Log in / sign up (any valid email + a 6+ char password). The form is
+  labelled as a demo throughout and tells visitors not to use their real
+  email or password; the fields turn off browser autofill so password
+  managers don't offer or save real credentials.
 - Change plan — Sprout / Grove / Canopy, same data as `static/shop.js`
 - Change email / change password
 - Sign out, delete account
