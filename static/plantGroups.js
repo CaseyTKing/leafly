@@ -41,3 +41,13 @@ export function groupPlantsByLocation(plants) {
   }
   return groups;
 }
+
+/**
+ * The Dashboard's All / Indoor / Outdoor view (settings.defaultFilter).
+ * Plants whose indoor status is unknown (`null`) only appear under All.
+ */
+export function filterByIndoor(plants, filter) {
+  if (filter === 'indoor') return plants.filter(p => p.indoor === true);
+  if (filter === 'outdoor') return plants.filter(p => p.indoor === false);
+  return plants;
+}

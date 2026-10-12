@@ -39,3 +39,23 @@ describe('sensor bands', () => {
     expect(formatMoisture(50, 'percent')).toBe('50%');
   });
 });
+
+describe('L4: filterByIndoor', () => {
+  const { filterByIndoor } = require('../static/plantGroups');
+  const plants = [
+    { id: 'in', indoor: true },
+    { id: 'out', indoor: false },
+    { id: 'unknown', indoor: null },
+  ];
+  const ids = f => filterByIndoor(plants, f).map(p => p.id);
+
+  it('Outdoor shows only plants known to be outdoor', () => {
+    expect(ids('outdoor')).toEqual(['out']);
+  });
+  it('Indoor shows only plants known to be indoor', () => {
+    expect(ids('indoor')).toEqual(['in']);
+  });
+  it('All shows everything', () => {
+    expect(ids('all')).toEqual(['in', 'out', 'unknown']);
+  });
+});

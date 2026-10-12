@@ -22,6 +22,7 @@ import { PlantAssistantModal } from '../static/plantAssistant';
 import { getSensors, batteryLevel } from '../static/sensors';
 import { SyncNotice } from '../static/syncNotice';
 import { LocationPrompt } from '../static/locationPrompt';
+import { filterByIndoor } from '../static/plantGroups';
 
 const WEEKDAYS = [
   'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
@@ -184,12 +185,7 @@ export default function DashboardScreen() {
   const { refresh: refreshWeather } = useWeather();
 
   const { thirsty, upcoming, noSchedule } = useMemo(() => {
-    const filtered =
-      settings.defaultFilter === 'all'
-        ? plants
-        : plants.filter(p =>
-            settings.defaultFilter === 'indoor' ? p.indoor : !p.indoor
-          );
+    const filtered = filterByIndoor(plants, settings.defaultFilter);
 
     const groups = splitForDashboard(sortByThirst(filtered));
     return {
