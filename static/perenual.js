@@ -1,20 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { callFunction } from './cloudCall';
 
-const API_KEY = process.env.EXPO_PUBLIC_PERENUAL_API_KEY;
-const BASE_URL = 'https://perenual.com/api/v2';
-const REQUEST_TIMEOUT_MS = 8000;
-
-if (!API_KEY) {
-  console.warn('Perenual API key is missing — check your .env file');
-}
+// Perenual plant database, via the `searchPlants` / `plantDetails` Cloud
+// Functions: the API key stays on the server, which also caches results for
+// all users and applies per-user daily limits (functions/lib/perenual.js).
 
 // Small in-memory caches so re-searching the same text (backspace + retype)
 // or re-opening a species already looked up this session skips the network.
 const searchCache = new Map();
 const detailsCache = new Map();
 
-// Species details barely change, and every request spends the app's single
-// shared Perenual quota, so they're also kept on disk across restarts.
+// Species details barely change, and every request counts against the
+// user's daily limit, so they're also kept on disk across restarts.
 const DETAILS_STORE_PREFIX = '@leafly:perenualDetails:';
 const DETAILS_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -29,22 +26,13 @@ async function readStoredDetails(id) {
   return null;
 }
 
-// Fails fast instead of hanging forever, and lets a caller (e.g. a
-// superseded search-as-you-type request) cancel via its own `signal`.
-async function fetchJson(url, { signal } = {}) {
-  const controller = new AbortController();
-  const onTimeout = () => controller.abort();
-  const onCallerAbort = () => controller.abort();
-  const timer = setTimeout(onTimeout, REQUEST_TIMEOUT_MS);
-  signal?.addEventListener('abort', onCallerAbort);
-
-  try {
-    const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener('abort', onCallerAbort);
+// Callables can't be cancelled, so a superseded search-as-you-type request
+// is dropped when it returns instead (same AbortError the caller expects).
+function throwIfAborted(signal) {
+  if (signal?.aborted) {
+    const err = new Error('Aborted');
+    err.name = 'AbortError';
+    throw err;
   }
 }
 
@@ -52,14 +40,12 @@ export async function searchPlants(query, { signal } = {}) {
   const key = query.trim().toLowerCase();
   if (searchCache.has(key)) return searchCache.get(key);
 
-  const json = await fetchJson(
-    `${BASE_URL}/species-list?key=${API_KEY}&q=${encodeURIComponent(query)}`,
-    { signal }
-  );
-  // Array of { id, common_name, scientific_name, ... }. Anything else (an
-  // error body, a quota message) is treated as no results and not cached.
-  if (!Array.isArray(json?.data)) return [];
-  const data = json.data.filter(row => row && row.id != null);
+  const { results } = await callFunction('searchPlants', { query: key });
+  throwIfAborted(signal);
+  // Array of { id, common_name, scientific_name, type }. Anything else is
+  // treated as no results and not cached.
+  if (!Array.isArray(results)) return [];
+  const data = results.filter(row => row && row.id != null);
   searchCache.set(key, data);
   return data;
 }
@@ -72,7 +58,7 @@ export async function getPlantDetails(id) {
     return stored;
   }
 
-  const json = await fetchJson(`${BASE_URL}/species/details/${id}?key=${API_KEY}`);
+  const { details: json } = await callFunction('plantDetails', { id });
   if (!json || typeof json !== 'object' || Array.isArray(json)) {
     throw new Error('Unexpected species details response');
   }
@@ -82,21 +68,4 @@ export async function getPlantDetails(id) {
     JSON.stringify({ savedAt: Date.now(), details: json })
   ).catch(() => {});
   return json;
-}
-
-// Perenual's `watering_general_benchmark` is `{ value: "7-10", unit: "days" }`
-// (value may be a single number or a range, unit may be days/weeks/months).
-// Returns the average of the range in days, or null if it can't be read —
-// an unknown unit gives null rather than a guess, so the plant shows "set a
-// schedule" instead of a wrong interval.
-const UNIT_DAYS = { day: 1, days: 1, week: 7, weeks: 7, month: 30, months: 30 };
-
-export function parseWateringDays(benchmark) {
-  const nums = String(benchmark?.value ?? '').match(/\d+(\.\d+)?/g)?.map(Number);
-  if (!nums?.length) return null;
-  const unit = String(benchmark.unit ?? 'days').toLowerCase().trim();
-  const multiplier = UNIT_DAYS[unit];
-  if (!multiplier) return null;
-  const average = nums.reduce((a, b) => a + b, 0) / nums.length;
-  return Math.max(1, Math.round(average * multiplier));
 }

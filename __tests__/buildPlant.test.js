@@ -61,14 +61,12 @@ describe('M9: messy Perenual payloads are normalised', () => {
 
 describe('M9: searchPlants', () => {
   const { searchPlants } = require('../static/perenual');
-  afterEach(() => {
-    delete global.fetch;
-  });
+  const { mockCallables } = require('../test-utils/mockCallables');
 
-  it('returns [] (and does not cache) when the response has no data array', async () => {
-    global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ message: 'quota exceeded' }) }));
+  it('returns [] (and does not cache) when the response has no results array', async () => {
+    mockCallables({ searchPlants: () => ({ message: 'quota exceeded' }) });
     await expect(searchPlants('quota test')).resolves.toEqual([]);
-    global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ data: [{ id: 1, common_name: 'Fern' }] }) }));
+    mockCallables({ searchPlants: () => ({ results: [{ id: 1, common_name: 'Fern' }] }) });
     await expect(searchPlants('quota test')).resolves.toEqual([{ id: 1, common_name: 'Fern' }]);
   });
 });

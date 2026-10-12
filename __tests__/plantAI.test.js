@@ -1,22 +1,20 @@
-// L12: Willow doesn't send its own local error bubbles back to the model,
-// and the history sent each turn is capped.
-const mockGenerate = jest.fn(async () => ({ response: { text: () => 'ok' } }));
-jest.mock('@google/generative-ai', () => ({
-  GoogleGenerativeAI: jest.fn(() => ({ getGenerativeModel: () => ({ generateContent: mockGenerate }) })),
-}));
+// L12 + C1: Willow trims the conversation before sending it, and sends it to
+// the askWillow Cloud Function (never to Gemini directly).
+import { askPlantAI } from '../static/plantAI';
+import { mockCallables } from '../test-utils/mockCallables';
 
-let askPlantAI;
-beforeAll(() => {
-  process.env.EXPO_PUBLIC_GEMINI_API_KEY = 'test-key';
-  jest.spyOn(console, 'warn').mockImplementation(() => {});
-  jest.isolateModules(() => {
-    ({ askPlantAI } = require('../static/plantAI'));
-  });
+let calls;
+beforeEach(() => {
+  calls = mockCallables({ askWillow: () => ({ reply: 'ok' }) });
 });
-beforeEach(() => mockGenerate.mockClear());
 
-const sentTexts = () => mockGenerate.mock.calls[0][0].contents.map(c => c.parts[0].text);
-const sentRoles = () => mockGenerate.mock.calls[0][0].contents.map(c => c.role);
+const sentTurns = () => calls[0].data.turns;
+
+it('goes through the askWillow function', async () => {
+  await expect(askPlantAI([{ role: 'user', text: 'hi' }], [{ name: 'Fern' }])).resolves.toBe('ok');
+  expect(calls[0].name).toBe('askWillow');
+  expect(calls[0].data.plantNames).toEqual(['Fern']);
+});
 
 it('does not send local error bubbles to the model', async () => {
   await askPlantAI([
@@ -24,7 +22,7 @@ it('does not send local error bubbles to the model', async () => {
     { role: 'model', isError: true, text: "Sorry — I couldn't reach Willow just now." },
     { role: 'user', text: 'Hello again?' },
   ]);
-  expect(sentTexts().join(' ')).not.toMatch(/couldn't reach Willow/);
+  expect(sentTurns().map(t => t.text).join(' ')).not.toMatch(/couldn't reach Willow/);
 });
 
 it('keeps user/model turns alternating after dropping an error bubble', async () => {
@@ -33,16 +31,24 @@ it('keeps user/model turns alternating after dropping an error bubble', async ()
     { role: 'model', isError: true, text: 'error' },
     { role: 'user', text: 'b' },
   ]);
-  const roles = sentRoles();
+  const roles = sentTurns().map(t => t.role);
   roles.slice(1).forEach((r, i) => expect(r).not.toBe(roles[i]));
 });
 
 it('sends at most the last 10 turns of a long conversation', async () => {
   const turns = Array.from({ length: 30 }, (_, i) => ({ role: i % 2 ? 'model' : 'user', text: `t${i}` }));
   await askPlantAI(turns);
-  const texts = sentTexts();
+  const texts = sentTurns().map(t => t.text);
   expect(texts).toContain('t29');
   expect(texts).not.toContain('t10');
-  // 2 context turns + at most 10 conversation turns.
-  expect(texts.length).toBeLessThanOrEqual(12);
+  expect(texts.length).toBeLessThanOrEqual(10);
+});
+
+it('passes on the server error code (e.g. daily limit)', async () => {
+  mockCallables({
+    askWillow: () => {
+      throw Object.assign(new Error("You've asked Willow a lot today."), { code: 'functions/resource-exhausted' });
+    },
+  });
+  await expect(askPlantAI([{ role: 'user', text: 'hi' }])).rejects.toMatchObject({ code: 'resource-exhausted' });
 });

@@ -1,4 +1,4 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 /* ---------- Color palettes ---------- */
 // Every screen styles itself from these tokens via `makeStyles(colors)` so the
@@ -1123,36 +1123,6 @@ export function makeStyles(c) {
       textAlign: 'center',
       paddingHorizontal: 16,
       paddingBottom: 10,
-    },
-    assistantSetup: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 28,
-      gap: 10,
-    },
-    assistantSetupTitle: {
-      fontSize: 16,
-      fontWeight: '700',
-      color: c.heading,
-    },
-    assistantSetupText: {
-      fontSize: 14,
-      lineHeight: 20,
-      color: c.textMuted,
-      textAlign: 'center',
-    },
-    assistantSetupButton: {
-      ...gloss,
-      flex: 1,
-      paddingVertical: 14,
-      borderRadius: 16,
-      alignItems: 'center',
-    },
-    assistantCode: {
-      fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-      fontSize: 12.5,
-      color: c.textBody,
     },
 
     /* ---------- Water Levels screen ---------- */

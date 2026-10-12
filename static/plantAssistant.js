@@ -10,10 +10,11 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Sparkles, X, ArrowUp, TriangleAlert, RotateCcw } from 'lucide-react-native';
+import { Sparkles, X, ArrowUp, RotateCcw } from 'lucide-react-native';
 import { useStyles, useThemeColors } from './settingsStore';
 import { usePlants } from './plantsStore';
-import { askPlantAI, aiConfigured } from './plantAI';
+import { askPlantAI } from './plantAI';
+import { cloudErrorMessage } from './cloudCall';
 
 const GREETING =
   "Hi, I'm Willow — your Leafly plant assistant. Ask me about watering, light, " +
@@ -63,7 +64,6 @@ export function PlantAssistantModal({ visible, onClose }) {
   const [turns, setTurns] = useState([]);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState(false);
-  const [needsSetup, setNeedsSetup] = useState(!aiConfigured);
   const scrollRef = useRef(null);
 
   const scrollToEnd = () =>
@@ -84,20 +84,17 @@ export function PlantAssistantModal({ visible, onClose }) {
         const reply = await askPlantAI(next, plants);
         setTurns(prev => [...prev, { role: 'model', text: reply }]);
       } catch (e) {
-        if (e?.message === 'NO_KEY') {
-          setNeedsSetup(true);
-        } else {
-          setTurns(prev => [
-            ...prev,
-            {
-              role: 'model',
-              isError: true,
-              text:
-                "Sorry — I couldn't reach Willow just now. Check your " +
-                'connection and try again.',
-            },
-          ]);
-        }
+        setTurns(prev => [
+          ...prev,
+          {
+            role: 'model',
+            isError: true,
+            text: cloudErrorMessage(
+              e,
+              "Sorry — I couldn't reach Willow just now. Check your connection and try again."
+            ),
+          },
+        ]);
       } finally {
         setPending(false);
         scrollToEnd();
@@ -128,7 +125,7 @@ export function PlantAssistantModal({ visible, onClose }) {
                 <Text style={styles.assistantTitle}>Willow</Text>
               </View>
               <View style={styles.assistantHeaderActions}>
-                {turns.length > 0 && !needsSetup ? (
+                {turns.length > 0 ? (
                   <TouchableOpacity
                     onPress={resetChat}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -148,91 +145,69 @@ export function PlantAssistantModal({ visible, onClose }) {
             </View>
 
             {/* Body */}
-            {needsSetup ? (
-              <View style={styles.assistantSetup}>
-                <TriangleAlert size={24} color={colors.warn} strokeWidth={2} />
-                <Text style={styles.assistantSetupTitle}>Willow isn't set up yet</Text>
-                <Text style={styles.assistantSetupText}>
-                  Add a Gemini API key to <Text style={styles.assistantCode}>.env</Text> as{' '}
-                  <Text style={styles.assistantCode}>EXPO_PUBLIC_GEMINI_API_KEY</Text>, then
-                  restart Expo. A free key takes a minute at aistudio.google.com.
-                </Text>
-              </View>
-            ) : (
-              <ScrollView
-                ref={scrollRef}
-                style={styles.assistantScroll}
-                contentContainerStyle={styles.assistantScrollContent}
-                keyboardShouldPersistTaps="handled"
-                onContentSizeChange={scrollToEnd}
-              >
-                <Bubble role="model" text={GREETING} />
+            <ScrollView
+              ref={scrollRef}
+              style={styles.assistantScroll}
+              contentContainerStyle={styles.assistantScrollContent}
+              keyboardShouldPersistTaps="handled"
+              onContentSizeChange={scrollToEnd}
+            >
+              <Bubble role="model" text={GREETING} />
 
-                {turns.map((m, i) => (
-                  <Bubble key={i} role={m.role} text={m.text} isError={m.isError} />
-                ))}
+              {turns.map((m, i) => (
+                <Bubble key={i} role={m.role} text={m.text} isError={m.isError} />
+              ))}
 
-                {pending ? <TypingBubble /> : null}
+              {pending ? <TypingBubble /> : null}
 
-                {turns.length === 0 && !pending ? (
-                  <View style={styles.assistantSuggestions}>
-                    {SUGGESTIONS.map(s => (
-                      <TouchableOpacity
-                        key={s}
-                        style={styles.assistantChip}
-                        activeOpacity={0.8}
-                        onPress={() => send(s)}
-                      >
-                        <Text style={styles.assistantChipText}>{s}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                ) : null}
-              </ScrollView>
-            )}
+              {turns.length === 0 && !pending ? (
+                <View style={styles.assistantSuggestions}>
+                  {SUGGESTIONS.map(s => (
+                    <TouchableOpacity
+                      key={s}
+                      style={styles.assistantChip}
+                      activeOpacity={0.8}
+                      onPress={() => send(s)}
+                    >
+                      <Text style={styles.assistantChipText}>{s}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : null}
+            </ScrollView>
 
             {/* Composer */}
-            {needsSetup ? (
-              <View style={styles.assistantComposer}>
-                <TouchableOpacity style={styles.assistantSetupButton} onPress={onClose}>
-                  <Text style={styles.buttonText}>Close</Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <>
-                <View style={styles.assistantComposer}>
-                  <TextInput
-                    style={styles.assistantInput}
-                    value={input}
-                    onChangeText={setInput}
-                    placeholder="Ask about your plants…"
-                    placeholderTextColor={colors.textMuted}
-                    multiline
-                    editable={!pending}
-                    onSubmitEditing={() => send(input)}
-                    returnKeyType="send"
-                    blurOnSubmit
-                  />
-                  <TouchableOpacity
-                    style={[styles.assistantSend, !canSend && styles.buttonDisabled]}
-                    onPress={() => send(input)}
-                    disabled={!canSend}
-                    accessibilityLabel="Send"
-                  >
-                    {pending ? (
-                      <ActivityIndicator size="small" color={colors.onAccent} />
-                    ) : (
-                      <ArrowUp size={18} color={colors.onAccent} strokeWidth={2.5} />
-                    )}
-                  </TouchableOpacity>
-                </View>
-                <Text style={styles.assistantDisclaimer}>
-                  Willow uses Google Gemini: your questions and plant names are sent to Google
-                  to answer them. AI can get plant advice wrong — double-check anything
-                  important.
-                </Text>
-              </>
-            )}
+            <View style={styles.assistantComposer}>
+              <TextInput
+                style={styles.assistantInput}
+                value={input}
+                onChangeText={setInput}
+                placeholder="Ask about your plants…"
+                placeholderTextColor={colors.textMuted}
+                multiline
+                editable={!pending}
+                onSubmitEditing={() => send(input)}
+                returnKeyType="send"
+                blurOnSubmit
+              />
+              <TouchableOpacity
+                style={[styles.assistantSend, !canSend && styles.buttonDisabled]}
+                onPress={() => send(input)}
+                disabled={!canSend}
+                accessibilityLabel="Send"
+              >
+                {pending ? (
+                  <ActivityIndicator size="small" color={colors.onAccent} />
+                ) : (
+                  <ArrowUp size={18} color={colors.onAccent} strokeWidth={2.5} />
+                )}
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.assistantDisclaimer}>
+              Willow uses Google Gemini: your questions and plant names are sent to Google
+              to answer them. AI can get plant advice wrong — double-check anything
+              important.
+            </Text>
           </View>
         </View>
       </KeyboardAvoidingView>

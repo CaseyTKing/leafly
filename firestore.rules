@@ -39,6 +39,9 @@ service cloud.firestore {
       allow create, update: if isOwner() && changesOnlyClientFields() && hasValidShape();
     }
 
-    // Everything else is closed by default (no other match blocks).
+    // Everything else is closed by default (no other match blocks). That
+    // includes the server-only collections the Cloud Functions write with
+    // the Admin SDK (which bypasses these rules): `usage` (per-user daily
+    // quotas) and `perenualCache` (shared plant-data cache).
   }
 }

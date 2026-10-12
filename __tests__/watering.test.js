@@ -1,5 +1,4 @@
-import { parseWateringDays } from '../static/perenual';
-import { getWateringStatus, sortByThirst, splitForDashboard } from '../static/watering';
+import { parseWateringDays, getWateringStatus, sortByThirst, splitForDashboard } from '../static/watering';
 
 describe('H4: parseWateringDays respects the benchmark unit', () => {
   it('converts a weekly range to days', () => {

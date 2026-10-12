@@ -1,4 +1,4 @@
-import { parseWateringDays } from './perenual';
+import { parseWateringDays } from './watering';
 
 // Turns a Perenual species-details response into the plant object the
 // stores keep (shape documented in main_gist.md → "Data model").

@@ -29,10 +29,7 @@ jest.mock('../static/usePlantSearch', () => ({
     clearResults: jest.fn(),
   }),
 }));
-jest.mock('../static/perenual', () => ({
-  getPlantDetails: jest.fn(),
-  parseWateringDays: () => 7,
-}));
+jest.mock('../static/perenual', () => ({ getPlantDetails: jest.fn() }));
 jest.mock('../static/aeroBackdrop', () => ({ AeroBackdrop: () => null }));
 
 beforeEach(() => {

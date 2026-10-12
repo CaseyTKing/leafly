@@ -98,3 +98,20 @@ export function splitForDashboard(entries) {
   });
   return { thirsty, upcoming, noSchedule };
 }
+
+// Perenual's `watering_general_benchmark` is `{ value: "7-10", unit: "days" }`
+// (value may be a single number or a range, unit may be days/weeks/months).
+// Returns the average of the range in days, or null if it can't be read —
+// an unknown unit gives null rather than a guess, so the plant shows "set a
+// schedule" instead of a wrong interval.
+const UNIT_DAYS = { day: 1, days: 1, week: 7, weeks: 7, month: 30, months: 30 };
+
+export function parseWateringDays(benchmark) {
+  const nums = String(benchmark?.value ?? '').match(/\d+(\.\d+)?/g)?.map(Number);
+  if (!nums?.length) return null;
+  const unit = String(benchmark.unit ?? 'days').toLowerCase().trim();
+  const multiplier = UNIT_DAYS[unit];
+  if (!multiplier) return null;
+  const average = nums.reduce((a, b) => a + b, 0) / nums.length;
+  return Math.max(1, Math.round(average * multiplier));
+}

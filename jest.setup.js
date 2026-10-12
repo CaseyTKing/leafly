@@ -12,3 +12,14 @@ jest.mock('lucide-react-native', () =>
 
 // Native gesture-handler module (used by the stack navigator).
 require('react-native-gesture-handler/jestSetup');
+
+// Firebase is never initialised in tests. Files that need specific
+// behaviour re-mock these; `httpsCallable` is set per test (see
+// test-utils/mockCallables.js).
+jest.mock('./static/firebase', () => ({ auth: {}, db: {}, functions: {} }));
+jest.mock('firebase/functions', () => ({
+  getFunctions: jest.fn(() => ({})),
+  httpsCallable: jest.fn(() => async () => {
+    throw Object.assign(new Error('No callable mocked'), { code: 'functions/internal' });
+  }),
+}));

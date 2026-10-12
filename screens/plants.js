@@ -18,6 +18,7 @@ import { getPlantDetails } from '../static/perenual';
 import { usePlantSearch } from '../static/usePlantSearch';
 import { buildPlant } from '../static/buildPlant';
 import { logError } from '../static/log';
+import { cloudErrorMessage } from '../static/cloudCall';
 import { getAllPlantTypes } from '../static/plantType';
 import { usePlants } from '../static/plantsStore';
 import { groupPlantsByLocation, getLocations, UNSORTED } from '../static/plantGroups';
@@ -148,7 +149,7 @@ export default function PlantsScreen() {
   const { plants, addPlant, setPlantLocation } = usePlants();
 
   const [query, setQuery] = useState('');
-  const { results, loading, clearResults } = usePlantSearch(query);
+  const { results, loading, error: searchError, clearResults } = usePlantSearch(query);
   const [moving, setMoving] = useState(null); // plant currently being re-homed
 
   const groups = useMemo(() => groupPlantsByLocation(plants), [plants]);
@@ -177,7 +178,7 @@ export default function PlantsScreen() {
       logError('addPlant', err);
       Alert.alert(
         "Couldn't add plant",
-        "Leafly couldn't load this plant's details. Check your connection and try again."
+        cloudErrorMessage(err, "Leafly couldn't load this plant's details. Check your connection and try again.")
       );
     } finally {
       addingRef.current = false;
@@ -231,7 +232,7 @@ export default function PlantsScreen() {
                 (results.length === 0 ? (
                   <View style={styles.plantsSearchEmptyRow}>
                     <Search size={14} color={colors.textMuted} strokeWidth={2} />
-                    <Text style={styles.plantsSearchEmpty}>No results found</Text>
+                    <Text style={styles.plantsSearchEmpty}>{searchError ?? 'No results found'}</Text>
                   </View>
                 ) : (
                   results.map(item => (
