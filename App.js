@@ -13,6 +13,7 @@ import { AuthProvider, useAuth } from './static/authStore';
 import { PlantsProvider } from './static/plantsStore';
 import { SettingsProvider, useSettings, useThemeColors } from './static/settingsStore';
 import { TutorialOverlay } from './static/tutorial';
+import { ErrorBoundary } from './static/errorBoundary';
 import WelcomeScreen from './screens/welcome';
 import LoginScreen from './screens/logIn';
 import SignupScreen from './screens/signUp';
@@ -142,13 +143,15 @@ export function RootNavigator() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <SettingsProvider>
-          <PlantsProvider>
-            <RootNavigator />
-          </PlantsProvider>
-        </SettingsProvider>
-      </AuthProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <SettingsProvider>
+            <PlantsProvider>
+              <RootNavigator />
+            </PlantsProvider>
+          </SettingsProvider>
+        </AuthProvider>
+      </ErrorBoundary>
     </SafeAreaProvider>
   );
 }
