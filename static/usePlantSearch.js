@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { searchPlants } from './perenual';
 
 // Search-as-you-type against Perenual for the My Plants "add" box:
-// debounced 400 ms, with superseded requests aborted.
+// debounced, with superseded requests aborted. The debounce is fairly long
+// because every request spends the app's one shared Perenual quota.
+const SEARCH_DEBOUNCE_MS = 700;
 export function usePlantSearch(query) {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -34,7 +36,7 @@ export function usePlantSearch(query) {
       } finally {
         if (active) setLoading(false);
       }
-    }, 400);
+    }, SEARCH_DEBOUNCE_MS);
 
     return () => {
       active = false;

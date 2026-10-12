@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 const API_KEY = process.env.EXPO_PUBLIC_PERENUAL_API_KEY;
 const BASE_URL = 'https://perenual.com/api/v2';
 const REQUEST_TIMEOUT_MS = 8000;
@@ -10,6 +12,22 @@ if (!API_KEY) {
 // or re-opening a species already looked up this session skips the network.
 const searchCache = new Map();
 const detailsCache = new Map();
+
+// Species details barely change, and every request spends the app's single
+// shared Perenual quota, so they're also kept on disk across restarts.
+const DETAILS_STORE_PREFIX = '@leafly:perenualDetails:';
+const DETAILS_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+async function readStoredDetails(id) {
+  try {
+    const raw = await AsyncStorage.getItem(DETAILS_STORE_PREFIX + id);
+    const entry = raw ? JSON.parse(raw) : null;
+    if (entry && Date.now() - entry.savedAt < DETAILS_MAX_AGE_MS) return entry.details;
+  } catch {
+    // unreadable — refetch
+  }
+  return null;
+}
 
 // Fails fast instead of hanging forever, and lets a caller (e.g. a
 // superseded search-as-you-type request) cancel via its own `signal`.
@@ -48,12 +66,21 @@ export async function searchPlants(query, { signal } = {}) {
 
 export async function getPlantDetails(id) {
   if (detailsCache.has(id)) return detailsCache.get(id);
+  const stored = await readStoredDetails(id);
+  if (stored) {
+    detailsCache.set(id, stored);
+    return stored;
+  }
 
   const json = await fetchJson(`${BASE_URL}/species/details/${id}?key=${API_KEY}`);
   if (!json || typeof json !== 'object' || Array.isArray(json)) {
     throw new Error('Unexpected species details response');
   }
   detailsCache.set(id, json);
+  AsyncStorage.setItem(
+    DETAILS_STORE_PREFIX + id,
+    JSON.stringify({ savedAt: Date.now(), details: json })
+  ).catch(() => {});
   return json;
 }
 

@@ -31,7 +31,7 @@ it('stops loading for a whitespace-only query', async () => {
 
 it('returns results for a 2+ character query', async () => {
   const hook = await renderHook(({ q }) => usePlantSearch(q), { initialProps: { q: 'mon' } });
-  await act(async () => jest.advanceTimersByTime(500));
+  await act(async () => jest.advanceTimersByTime(1000));
   expect(hook.result.current.loading).toBe(false);
   expect(hook.result.current.results).toEqual([{ id: 1, common_name: 'Monstera' }]);
 });
