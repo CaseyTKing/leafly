@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { logError } from './log';
 
 // Last-resort catch for render errors anywhere in the app. Without it one
 // bad value (e.g. a malformed plant) unmounts the whole tree and leaves a
@@ -16,7 +17,7 @@ export class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
-    console.error('[ErrorBoundary]', error, info?.componentStack);
+    logError('ErrorBoundary', error);
   }
 
   reset = () => this.setState(s => ({ error: null, resetKey: s.resetKey + 1 }));

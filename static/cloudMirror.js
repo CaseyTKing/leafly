@@ -1,5 +1,6 @@
 import { doc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
+import { logError } from './log';
 import {
   mergePlantStates,
   plantsStateFromDoc,
@@ -59,7 +60,7 @@ async function syncField(uid, label, reconcile) {
     );
     return { ok: true, data };
   } catch (err) {
-    console.warn(`[cloudMirror] ${label} sync failed:`, err?.message ?? err);
+    logError(`cloudMirror ${label} sync`, err);
     return { ok: false };
   }
 }

@@ -18,6 +18,7 @@ import { useStyles, useThemeColors } from '../static/settingsStore';
 import { getPlantDetails } from '../static/perenual';
 import { usePlantSearch } from '../static/usePlantSearch';
 import { buildPlant } from '../static/buildPlant';
+import { logError } from '../static/log';
 import { getAllPlantTypes } from '../static/plantType';
 import { usePlants } from '../static/plantsStore';
 import { groupPlantsByLocation, getLocations, UNSORTED } from '../static/plantGroups';
@@ -174,7 +175,7 @@ export default function PlantsScreen() {
       clearResults();
       Keyboard.dismiss();
     } catch (err) {
-      console.error('Failed to fetch plant details:', err);
+      logError('addPlant', err);
       Alert.alert(
         "Couldn't add plant",
         "Leafly couldn't load this plant's details. Check your connection and try again."

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { searchPlants } from './perenual';
+import { logError } from './log';
 
 // Search-as-you-type against Perenual for the My Plants "add" box:
 // debounced, with superseded requests aborted. The debounce is fairly long
@@ -31,7 +32,7 @@ export function usePlantSearch(query) {
         if (active) setResults(data ?? []);
       } catch (err) {
         if (err.name === 'AbortError') return; // superseded by a newer search
-        console.error('Search error:', err);
+        logError('plantSearch', err);
         if (active) setResults([]);
       } finally {
         if (active) setLoading(false);

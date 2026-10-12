@@ -6,6 +6,7 @@ import { AeroBackdrop } from '../static/aeroBackdrop';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { auth, db } from '../static/firebase';
 import { doc, setDoc } from 'firebase/firestore';
+import { logError } from '../static/log';
 
 
 
@@ -20,8 +21,6 @@ export default function SignupScreen() {
   const [loading, setLoading] = useState (false);
 
 const handleSignUp = async () => {
-  console.log('Starting signup...');
-
   if (!email.trim()) {
     Alert.alert('Error', 'Please enter your email');
     return;
@@ -43,11 +42,9 @@ const handleSignUp = async () => {
   // their first sync anyway.
   let user;
   try {
-    console.log('Creating user...');
     ({ user } = await createUserWithEmailAndPassword(auth, cleanEmail, password));
-    console.log('User created:', user.uid);
   } catch (error) {
-    console.error('Error:', error.code, error.message);
+    logError('signUp', error);
     let message = 'Something went wrong';
     switch (error.code) {
       case 'auth/email-already-in-use':
