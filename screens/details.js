@@ -13,6 +13,7 @@ import { getCareHistory, careTrendSummary } from '../static/careHistory';
 import { CareHistoryChart } from '../static/careChart';
 import { hasCareHistory } from '../static/shop';
 import { usePlants } from '../static/plantsStore';
+import { formatDate } from '../static/dates';
 
 const TREND_LABEL = { wetter: 'Wetter', drier: 'Drier', steady: 'Steady' };
 const MOISTURE_STATUS = {
@@ -108,9 +109,19 @@ function MoistureCard({ plant }) {
 function WateringCard({ plant }) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { wateringLabel, wateringIntervalDays } = plant;
+  const { settings } = useSettings();
+  const { wateringLabel, wateringIntervalDays, lastWateredAt } = plant;
   const status = getWateringStatus(plant);
   const isOverdue = status.state === 'overdue';
+  const lastWatered = formatDate(lastWateredAt, settings.dateFormat);
+  const nextDate =
+    lastWatered && wateringIntervalDays
+      ? (() => {
+          const next = new Date(lastWateredAt);
+          next.setDate(next.getDate() + wateringIntervalDays);
+          return formatDate(next, settings.dateFormat);
+        })()
+      : null;
 
   return (
     <View style={styles.dashboardCard}>
@@ -121,7 +132,9 @@ function WateringCard({ plant }) {
         label="Typical interval"
         value={wateringIntervalDays ? `Every ${wateringIntervalDays} days` : 'Unknown'}
       />
-      <DetailRow label="Next watering" value={status.label} danger={isOverdue} last />
+      <DetailRow label="Last watered" value={lastWatered ?? 'Not yet'} />
+      <DetailRow label="Next watering" value={status.label} danger={isOverdue} last={!nextDate} />
+      {nextDate ? <DetailRow label="Due on" value={nextDate} danger={isOverdue} last /> : null}
 
       {isOverdue && (
         <View style={styles.overdueWarningRow}>

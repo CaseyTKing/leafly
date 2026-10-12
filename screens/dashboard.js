@@ -24,18 +24,7 @@ import { SyncNotice } from '../static/syncNotice';
 import { LocationPrompt } from '../static/locationPrompt';
 import { filterByIndoor } from '../static/plantGroups';
 import { useToday } from '../static/useToday';
-
-const WEEKDAYS = [
-  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
-];
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-function formatToday(d = new Date()) {
-  return `${WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
-}
+import { formatLongDate } from '../static/dates';
 
 function WeatherStat({ value, label }) {
   const styles = useStyles();
@@ -217,7 +206,7 @@ export default function DashboardScreen() {
         <View style={styles.dashboardHeaderRow}>
           <View style={styles.dashboardHeaderText}>
             <Text style={styles.screenTitle}>Dashboard</Text>
-            <Text style={styles.dashboardDate}>{formatToday(today)}</Text>
+            <Text style={styles.dashboardDate}>{formatLongDate(today, settings.dateFormat)}</Text>
           </View>
           <TouchableOpacity
             style={styles.askAiButton}

@@ -23,9 +23,10 @@ jest.mock('../static/settingsStore', () => {
   return {
     useStyles: () => styles,
     useThemeColors: () => colors,
-    useSettings: () => ({ settings: { subscriptionPlan: 'free', moistureFormat: 'percent' } }),
+    useSettings: () => ({ settings: mockSettingsValue }),
   };
 });
+const mockSettingsValue = { subscriptionPlan: 'free', moistureFormat: 'percent', dateFormat: 'DMY' };
 jest.mock('../static/aeroBackdrop', () => ({ AeroBackdrop: () => null }));
 jest.mock('../static/careChart', () => ({ CareHistoryChart: () => null }));
 
@@ -41,4 +42,14 @@ it('shows the current store copy of the plant, not a snapshot', async () => {
   mockStorePlants = [{ ...mockPlant(), name: 'Renamed fern' }];
   await render(<DetailsScreen />);
   expect(screen.getByText('Renamed fern')).toBeTruthy();
+});
+
+describe('Date format setting', () => {
+  it('shows last-watered and next-watering dates in the chosen format', async () => {
+    mockSettingsValue.dateFormat = 'MDY';
+    mockStorePlants = [{ ...mockPlant(), lastWateredAt: new Date(2026, 9, 5, 12).toISOString(), wateringIntervalDays: 7 }];
+    await render(<DetailsScreen />);
+    expect(screen.getByText('10/05/2026')).toBeTruthy();
+    expect(screen.getByText('10/12/2026')).toBeTruthy();
+  });
 });
