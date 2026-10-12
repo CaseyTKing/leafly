@@ -9,6 +9,8 @@ import { doc, setDoc } from 'firebase/firestore';
 
 
 
+const FOLLOW_UP_TIMEOUT_MS = 5000;
+
 export default function SignupScreen() {
   const navigation = useNavigation();
   const styles = useStyles();
@@ -33,38 +35,17 @@ const handleSignUp = async () => {
   const cleanEmail = email.trim();
   setLoading(true);
 
+  // Only creating the auth user can make sign-up fail. Once it succeeds the
+  // account exists and is signed in, so the profile name and user doc are
+  // best-effort follow-ups: if they fail (offline, rules) the user still
+  // gets into the app rather than being stuck on this screen with an
+  // account they can't re-register. The stores create `users/{uid}` on
+  // their first sync anyway.
+  let user;
   try {
     console.log('Creating user...');
-    const userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-    const user = userCredential.user;
+    ({ user } = await createUserWithEmailAndPassword(auth, cleanEmail, password));
     console.log('User created:', user.uid);
-
-    console.log('Updating profile...');
-    await updateProfile(user, {
-      displayName: cleanEmail.split('@')[0],
-    });
-    console.log('Profile updated');
-
-    console.log('Saving to Firestore...');
-    // `merge` because the stores start syncing as soon as auth fires (before
-    // this line runs) and may already have written `plants` / `settings`.
-    // A missing doc is treated as an empty collection, so there's nothing
-    // to seed here (see static/useSyncedState.js).
-    await setDoc(
-      doc(db, 'users', user.uid),
-      {
-        uid: user.uid,
-        email: cleanEmail,
-        username: cleanEmail.split('@')[0],
-        createdAt: new Date().toISOString(),
-      },
-      { merge: true }
-    );
-    console.log('Firestore saved!');
-
-    Alert.alert('Success', 'Account created!');
-    startTutorial();
-    navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
   } catch (error) {
     console.error('Error:', error.code, error.message);
     let message = 'Something went wrong';
@@ -82,9 +63,36 @@ const handleSignUp = async () => {
         message = error.message;
     }
     Alert.alert('Sign Up Error', message);
-  } finally {
     setLoading(false);
+    return;
   }
+
+  const username = cleanEmail.split('@')[0];
+  // Capped: offline, Firestore's setDoc doesn't settle until it reaches the
+  // server (it stays queued and is sent later), and the user shouldn't wait.
+  let capTimer;
+  const cap = new Promise(resolve => {
+    capTimer = setTimeout(resolve, FOLLOW_UP_TIMEOUT_MS);
+  });
+  const followUps = Promise.allSettled([
+    updateProfile(user, { displayName: username }),
+    // `merge` because the stores start syncing as soon as auth fires (before
+    // this line runs) and may already have written `plants` / `settings`.
+    // A missing doc is treated as an empty collection, so there's nothing
+    // to seed here (see static/useSyncedState.js).
+    setDoc(
+      doc(db, 'users', user.uid),
+      { uid: user.uid, email: cleanEmail, username, createdAt: new Date().toISOString() },
+      { merge: true }
+    ),
+  ]);
+  await Promise.race([followUps, cap]);
+  clearTimeout(capTimer);
+
+  setLoading(false);
+  Alert.alert('Success', 'Account created!');
+  startTutorial();
+  navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
 };
 
   return (
