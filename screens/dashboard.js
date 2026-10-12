@@ -23,6 +23,7 @@ import { getSensors, batteryLevel } from '../static/sensors';
 import { SyncNotice } from '../static/syncNotice';
 import { LocationPrompt } from '../static/locationPrompt';
 import { filterByIndoor } from '../static/plantGroups';
+import { useToday } from '../static/useToday';
 
 const WEEKDAYS = [
   'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
@@ -180,6 +181,8 @@ export default function DashboardScreen() {
   const { settings } = useSettings();
   const { plants, waterPlant, hydrated } = usePlants();
   const [assistantOpen, setAssistantOpen] = useState(false);
+  // Changes at midnight / on reopening next day, so statuses stay current.
+  const today = useToday();
   // Pull-to-refresh refetches the weather (shared cache with WeatherCard,
   // which shows its own spinner while it reloads).
   const { refresh: refreshWeather } = useWeather();
@@ -187,13 +190,17 @@ export default function DashboardScreen() {
   const { thirsty, upcoming, noSchedule } = useMemo(() => {
     const filtered = filterByIndoor(plants, settings.defaultFilter);
 
-    const groups = splitForDashboard(sortByThirst(filtered));
+    // The current time, not `today` itself: `today` is when the day was
+    // last detected, which can be earlier than a watering done since.
+    // (Reading `today` here also makes this recompute when the date changes.)
+    const now = new Date(Math.max(today.getTime(), Date.now()));
+    const groups = splitForDashboard(sortByThirst(filtered, now));
     return {
       thirsty: orderEntries(groups.thirsty, settings.sortBy),
       upcoming: orderEntries(groups.upcoming, settings.sortBy).slice(0, 3),
       noSchedule: orderEntries(groups.noSchedule, settings.sortBy),
     };
-  }, [plants, settings.defaultFilter, settings.sortBy]);
+  }, [plants, settings.defaultFilter, settings.sortBy, today]);
 
   const openDetails = plant => navigation.navigate('Details', { plant });
 
@@ -210,7 +217,7 @@ export default function DashboardScreen() {
         <View style={styles.dashboardHeaderRow}>
           <View style={styles.dashboardHeaderText}>
             <Text style={styles.screenTitle}>Dashboard</Text>
-            <Text style={styles.dashboardDate}>{formatToday()}</Text>
+            <Text style={styles.dashboardDate}>{formatToday(today)}</Text>
           </View>
           <TouchableOpacity
             style={styles.askAiButton}
