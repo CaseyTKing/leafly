@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import * as Location from 'expo-location';
 import { useSettings } from './settingsStore';
 
@@ -18,6 +18,9 @@ import { useSettings } from './settingsStore';
 const LOCATION_TIMEOUT_MS = 5000;
 const REQUEST_TIMEOUT_MS = 8000;
 const LOCATION_SETTING_DEBOUNCE_MS = 800;
+// Conditions older than this are refetched — on the next mount, and when
+// the app comes back to the foreground (apps often stay in memory for days).
+const MAX_AGE_MS = 30 * 60 * 1000;
 
 const round2 = n => Math.round(n * 100) / 100;
 
@@ -101,26 +104,35 @@ async function loadWeather(locationSetting) {
 }
 
 // Module-level cache so the Dashboard's weather card and the standalone
-// Weather screen share one request per location. Failures aren't cached, so
-// a later mount retries. `resetWeatherCache` also tells every mounted hook
-// to reload (e.g. after the user grants location access on one screen).
-const cache = new Map();
+// Weather screen share one request per location. Entries expire after
+// MAX_AGE_MS; failures aren't cached, so a later mount retries.
+// `resetWeatherCache` also tells every mounted hook to reload (e.g. after the
+// user grants location access on one screen, or pulls to refresh).
+const cache = new Map(); // locationSetting → { request, fetchedAt }
 const listeners = new Set();
 
+const isStale = entry => Date.now() - entry.fetchedAt > MAX_AGE_MS;
+
 function fetchWeather(locationSetting) {
-  if (!cache.has(locationSetting)) {
-    const request = loadWeather(locationSetting).catch(err => {
-      cache.delete(locationSetting);
-      throw err;
-    });
-    cache.set(locationSetting, request);
-  }
-  return cache.get(locationSetting);
+  const cached = cache.get(locationSetting);
+  if (cached && !isStale(cached)) return cached.request;
+  const request = loadWeather(locationSetting).catch(err => {
+    cache.delete(locationSetting);
+    throw err;
+  });
+  cache.set(locationSetting, { request, fetchedAt: Date.now() });
+  return request;
 }
 
 export function resetWeatherCache() {
   cache.clear();
   listeners.forEach(fn => fn());
+}
+
+// On return to the foreground, drop stale entries and reload. Each mounted
+// hook listens; after the first one resets, the rest find nothing stale.
+function onForeground(state) {
+  if (state === 'active' && [...cache.values()].some(isStale)) resetWeatherCache();
 }
 
 function useDebounced(value, ms) {
@@ -148,7 +160,11 @@ export function useWeather() {
   useEffect(() => {
     const reload = () => setReloadCount(n => n + 1);
     listeners.add(reload);
-    return () => listeners.delete(reload);
+    const sub = AppState.addEventListener('change', onForeground);
+    return () => {
+      listeners.delete(reload);
+      sub.remove();
+    };
   }, []);
 
   useEffect(() => {
@@ -186,5 +202,8 @@ export function useWeather() {
     resetWeatherCache();
   }, []);
 
-  return { ...state, requestLocation };
+  // Pull-to-refresh / retry.
+  const refresh = useCallback(() => resetWeatherCache(), []);
+
+  return { ...state, requestLocation, refresh };
 }

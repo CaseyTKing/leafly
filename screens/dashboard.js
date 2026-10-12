@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -178,6 +179,9 @@ export default function DashboardScreen() {
   const { settings } = useSettings();
   const { plants, waterPlant, hydrated } = usePlants();
   const [assistantOpen, setAssistantOpen] = useState(false);
+  // Pull-to-refresh refetches the weather (shared cache with WeatherCard,
+  // which shows its own spinner while it reloads).
+  const { refresh: refreshWeather } = useWeather();
 
   const { thirsty, upcoming, noSchedule } = useMemo(() => {
     const filtered =
@@ -200,7 +204,13 @@ export default function DashboardScreen() {
   return (
     <SafeAreaView style={styles.dashboardScreen} edges={['top']}>
       <AeroBackdrop />
-      <ScrollView style={styles.screenScroll} contentContainerStyle={styles.dashboardContent}>
+      <ScrollView
+        style={styles.screenScroll}
+        contentContainerStyle={styles.dashboardContent}
+        refreshControl={
+          <RefreshControl refreshing={false} onRefresh={refreshWeather} tintColor={colors.accent} />
+        }
+      >
         <View style={styles.dashboardHeaderRow}>
           <View style={styles.dashboardHeaderText}>
             <Text style={styles.screenTitle}>Dashboard</Text>

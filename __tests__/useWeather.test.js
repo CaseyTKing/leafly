@@ -79,3 +79,45 @@ it('asks for permission only when the user taps "Use my location"', async () => 
   expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(result.current.weather).toEqual(WEATHER));
 });
+
+describe('M6: weather refreshes', () => {
+  const { AppState } = require('react-native');
+  let appStateListener;
+  beforeEach(() => {
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_t, fn) => {
+      appStateListener = fn;
+      return { remove: () => {} };
+    });
+    Location.getForegroundPermissionsAsync.mockResolvedValue({ status: 'granted' });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('refetches when the app returns to the foreground after 30+ minutes', async () => {
+    // Shift the clock forward without freezing it (waitFor needs it moving).
+    const realNow = Date.now.bind(Date);
+    let offset = 0;
+    jest.spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
+    const { result } = await renderHook(() => useWeather());
+    await waitFor(() => expect(result.current.weather).toEqual(WEATHER));
+    expect(weatherUrls()).toHaveLength(1);
+
+    offset = 31 * 60 * 1000;
+    await act(async () => appStateListener?.('active'));
+    await waitFor(() => expect(weatherUrls()).toHaveLength(2));
+  });
+
+  it('does not refetch on foreground when the data is fresh', async () => {
+    const { result } = await renderHook(() => useWeather());
+    await waitFor(() => expect(result.current.weather).toEqual(WEATHER));
+    await act(async () => appStateListener?.('active'));
+    await new Promise(r => setTimeout(r, 50));
+    expect(weatherUrls()).toHaveLength(1);
+  });
+
+  it('offers a manual refresh', async () => {
+    const { result } = await renderHook(() => useWeather());
+    await waitFor(() => expect(result.current.weather).toEqual(WEATHER));
+    await act(async () => result.current.refresh?.());
+    await waitFor(() => expect(weatherUrls()).toHaveLength(2));
+  });
+});
