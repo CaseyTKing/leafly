@@ -81,6 +81,28 @@ function plantContext(plants) {
   return `Plants the user is tracking in Leafly: ${names}.`;
 }
 
+// How much of the conversation goes with each question. The whole chat used
+// to be resent every turn, so cost grew with every message.
+const MAX_HISTORY_TURNS = 10;
+
+// The turns to send: no local error bubbles (they're our own "couldn't reach
+// Willow" text, not the model's), consecutive same-role turns merged (Gemini
+// wants user/model to alternate), the last MAX_HISTORY_TURNS only, starting
+// on a user turn.
+export function historyForModel(turns) {
+  const merged = [];
+  turns
+    .filter(t => !t.isError && t.text)
+    .forEach(t => {
+      const last = merged[merged.length - 1];
+      if (last && last.role === t.role) last.text = `${last.text}\n\n${t.text}`;
+      else merged.push({ role: t.role, text: t.text });
+    });
+  const recent = merged.slice(-MAX_HISTORY_TURNS);
+  while (recent.length && recent[0].role !== 'user') recent.shift();
+  return recent;
+}
+
 /**
  * Ask the assistant a question.
  * @param {{role: 'user' | 'model', text: string}[]} turns  full conversation, oldest first
@@ -95,7 +117,7 @@ export async function askPlantAI(turns, plants = []) {
   const contents = [
     { role: 'user', parts: [{ text: `Context: ${plantContext(plants)}` }] },
     { role: 'model', parts: [{ text: 'Got it — ready to help with those plants.' }] },
-    ...turns.map(t => ({ role: t.role, parts: [{ text: t.text }] })),
+    ...historyForModel(turns).map(t => ({ role: t.role, parts: [{ text: t.text }] })),
   ];
 
   const result = await model.generateContent(

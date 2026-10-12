@@ -227,7 +227,9 @@ export function PlantAssistantModal({ visible, onClose }) {
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.assistantDisclaimer}>
-                  AI can get plant advice wrong — double-check anything important.
+                  Willow uses Google Gemini: your questions and plant names are sent to Google
+                  to answer them. AI can get plant advice wrong — double-check anything
+                  important.
                 </Text>
               </>
             )}
