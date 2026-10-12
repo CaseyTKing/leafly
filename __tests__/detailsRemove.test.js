@@ -1,0 +1,38 @@
+// M8: a plant can be removed from its Details screen (with confirmation).
+import React from 'react';
+import { Alert } from 'react-native';
+import { render, screen, fireEvent } from '@testing-library/react-native';
+import DetailsScreen from '../screens/details';
+
+const mockRemovePlant = jest.fn();
+const mockGoBack = jest.fn();
+const plant = { id: 'p1', name: 'Fern', type: 'fern', wateringIntervalDays: 7, lastWateredAt: null };
+jest.mock('@react-navigation/native', () => ({
+  useRoute: () => ({ params: { plant: mockPlant() } }),
+  useNavigation: () => ({ goBack: mockGoBack, setOptions: jest.fn(), navigate: jest.fn() }),
+}));
+function mockPlant() {
+  return { id: 'p1', name: 'Fern', type: 'fern', wateringIntervalDays: 7, lastWateredAt: null };
+}
+jest.mock('../static/plantsStore', () => ({
+  usePlants: () => ({ plants: [mockPlant()], removePlant: mockRemovePlant }),
+}));
+jest.mock('../static/settingsStore', () => {
+  const styles = new Proxy({}, { get: () => ({}) });
+  const colors = new Proxy({}, { get: () => '#000' });
+  return {
+    useStyles: () => styles,
+    useThemeColors: () => colors,
+    useSettings: () => ({ settings: { subscriptionPlan: 'free', moistureFormat: 'percent' } }),
+  };
+});
+jest.mock('../static/aeroBackdrop', () => ({ AeroBackdrop: () => null }));
+jest.mock('../static/careChart', () => ({ CareHistoryChart: () => null }));
+
+it('removes the plant after confirmation and goes back', async () => {
+  jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => buttons.find(b => b.text === 'Remove').onPress());
+  await render(<DetailsScreen />);
+  await fireEvent.press(screen.getByText('Remove plant'));
+  expect(mockRemovePlant).toHaveBeenCalledWith(plant.id);
+  expect(mockGoBack).toHaveBeenCalled();
+});

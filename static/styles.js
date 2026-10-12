@@ -746,6 +746,11 @@ export function makeStyles(c) {
       color: c.textMuted,
       marginBottom: 18,
     },
+    // "Remove plant" at the bottom of the Details screen.
+    removePlantButton: {
+      marginTop: 6,
+      alignItems: 'center',
+    },
     // "Use my location" on the weather card / screen (no location yet).
     locationPromptButton: {
       alignSelf: 'flex-start',

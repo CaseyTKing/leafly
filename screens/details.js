@@ -1,5 +1,5 @@
 import React, { useMemo, useLayoutEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { TriangleAlert, Lock } from 'lucide-react-native';
 import { useStyles, useThemeColors, useSettings } from '../static/settingsStore';
@@ -12,6 +12,7 @@ import { getWateringStatus } from '../static/watering';
 import { getCareHistory, careTrendSummary } from '../static/careHistory';
 import { CareHistoryChart } from '../static/careChart';
 import { getPlan } from '../static/shop';
+import { usePlants } from '../static/plantsStore';
 
 const TREND_LABEL = { wetter: 'Wetter', drier: 'Drier', steady: 'Steady' };
 const MOISTURE_STATUS = {
@@ -254,6 +255,20 @@ export default function DetailsScreen() {
   const route = useRoute();
   const navigation = useNavigation();
   const { plant } = route.params ?? {};
+  const { removePlant } = usePlants();
+
+  const confirmRemove = () =>
+    Alert.alert('Remove plant', `Remove ${plant.name} from your plants? This can't be undone.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: () => {
+          removePlant(plant.id);
+          navigation.goBack();
+        },
+      },
+    ]);
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: plant?.name ?? 'Plant' });
@@ -291,6 +306,14 @@ export default function DetailsScreen() {
         <WateringCard plant={plant} />
         <CareHistoryCard plant={plant} />
         <FactsCard plant={plant} />
+
+        <TouchableOpacity
+          style={[styles.settingsActionButton, styles.settingsActionLast, styles.dangerAction, styles.removePlantButton]}
+          onPress={confirmRemove}
+          accessibilityRole="button"
+        >
+          <Text style={[styles.settingsActionText, styles.dangerActionText]}>Remove plant</Text>
+        </TouchableOpacity>
 
         <ScreenFooter icon={getPlantTypeInfo(type).icon} />
       </ScrollView>
