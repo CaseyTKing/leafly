@@ -1,5 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect } from 'react';
+import { ActivityIndicator, Appearance, View } from 'react-native';
 import { House, Leaf, Droplets, ShoppingBag, Settings } from 'lucide-react-native';
 import {
   NavigationContainer,
@@ -79,6 +80,13 @@ function MainTabs() {
 export function RootNavigator() {
   const { theme, colors } = useSettings();
   const { signedIn, initializing } = useAuth();
+
+  // Native UI (alerts, keyboard, pickers) follows the in-app theme setting
+  // rather than the phone's. Needs `userInterfaceStyle: "automatic"` in
+  // app.json; with "light" iOS would ignore this.
+  useEffect(() => {
+    Appearance.setColorScheme?.(theme);
+  }, [theme]);
 
   // Hold the UI until Firebase has restored (or ruled out) a persisted
   // session, so a signed-in user never sees the Welcome screen on launch.
