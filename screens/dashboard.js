@@ -20,6 +20,7 @@ import { AeroBackdrop } from '../static/aeroBackdrop';
 import { PlantAssistantModal } from '../static/plantAssistant';
 import { getSensors, batteryLevel } from '../static/sensors';
 import { SyncNotice } from '../static/syncNotice';
+import { LocationPrompt } from '../static/locationPrompt';
 
 const WEEKDAYS = [
   'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
@@ -46,15 +47,19 @@ function WeatherStat({ value, label }) {
 function WeatherCard({ onPress }) {
   const styles = useStyles();
   const { settings } = useSettings();
-  const { weather, loading, error } = useWeather();
+  const { weather, place, needsLocation, loading, error, requestLocation } = useWeather();
   const current = weather?.current;
 
   return (
     <TouchableOpacity style={styles.dashboardCard} activeOpacity={0.7} onPress={onPress}>
-      <Text style={styles.dashboardSectionTitle}>Weather</Text>
+      <Text style={styles.dashboardSectionTitle}>
+        Weather{place ? ` · ${place.label}` : ''}
+      </Text>
 
       {loading ? (
         <ActivityIndicator />
+      ) : needsLocation ? (
+        <LocationPrompt onUseLocation={requestLocation} />
       ) : error || !current ? (
         <Text style={styles.dashboardEmpty}>Weather unavailable right now</Text>
       ) : (

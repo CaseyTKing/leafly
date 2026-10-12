@@ -3,10 +3,11 @@ import { View, Text, ActivityIndicator } from 'react-native';
 import { useStyles } from '../static/settingsStore';
 import { useWeather } from '../static/useWeather';
 import { AeroBackdrop } from '../static/aeroBackdrop';
+import { LocationPrompt } from '../static/locationPrompt';
 
 export default function WeatherScreen() {
   const styles = useStyles();
-  const { weather, loading, error } = useWeather();
+  const { weather, needsLocation, loading, error, requestLocation } = useWeather();
 
   if (loading) {
     return (
@@ -19,6 +20,15 @@ export default function WeatherScreen() {
   }
 
   const current = weather?.current;
+
+  if (needsLocation) {
+    return (
+      <View style={styles.container}>
+        <AeroBackdrop />
+        <LocationPrompt onUseLocation={requestLocation} />
+      </View>
+    );
+  }
 
   if (error || !current) {
     return (

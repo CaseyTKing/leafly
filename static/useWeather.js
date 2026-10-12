@@ -1,19 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Linking } from 'react-native';
 import * as Location from 'expo-location';
+import { useSettings } from './settingsStore';
 
-// Current-conditions weather from Open-Meteo, using the device location
-// when permission is granted and falling back to a default otherwise.
-// Shared by the Weather screen and the Dashboard.
+// Current-conditions weather from Open-Meteo. Shared by the Weather screen
+// and the Dashboard.
+//
+// Where the weather is for, in order:
+//   1. The device location — only if permission was ALREADY granted. We never
+//      show the OS prompt on our own; the user taps "Use my location"
+//      (`requestLocation`) so they know why it's being asked.
+//   2. The town/postcode in Settings → Preferences, geocoded via Open-Meteo.
+//   3. Neither: `needsLocation` is true and the UI asks the user to set one,
+//      rather than quietly showing weather for somewhere else.
+// Coordinates are rounded to 2 decimals (~1 km) before leaving the device.
 
-const FALLBACK = { latitude: 37.421998, longitude: -122.084 };
 const LOCATION_TIMEOUT_MS = 5000;
 const REQUEST_TIMEOUT_MS = 8000;
+const LOCATION_SETTING_DEBOUNCE_MS = 800;
+
+const round2 = n => Math.round(n * 100) / 100;
 
 function withTimeout(promise, ms) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out')), ms)),
-  ]);
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Timed out')), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+async function fetchJson(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Open-Meteo always returns °C; convert + format per the user's tempUnit setting.
@@ -22,80 +47,144 @@ export function formatTemperature(celsius, unit) {
   return `${Math.round(value)}°${unit === 'F' ? 'F' : 'C'}`;
 }
 
+async function deviceCoords() {
+  try {
+    const { status } = await Location.getForegroundPermissionsAsync();
+    if (status !== 'granted') return null;
+    const { coords } = await withTimeout(
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+      LOCATION_TIMEOUT_MS
+    );
+    return { latitude: coords.latitude, longitude: coords.longitude };
+  } catch {
+    return null; // slow fix or lookup failure — try the Settings location
+  }
+}
+
+// Town or postcode → coordinates. GeoNames (behind Open-Meteo) knows UK
+// outward codes ("SW1A") rather than full postcodes, so retry with the
+// first word if the full string finds nothing.
+async function geocode(query) {
+  const attempts = [query];
+  const first = query.split(/\s+/)[0];
+  if (first && first !== query) attempts.push(first);
+  for (const name of attempts) {
+    const json = await fetchJson(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&format=json`
+    );
+    const hit = json?.results?.[0];
+    if (hit) return { latitude: hit.latitude, longitude: hit.longitude, label: hit.name };
+  }
+  return null;
+}
+
+async function loadWeather(locationSetting) {
+  let place = null;
+  let coords = await deviceCoords();
+  if (coords) {
+    place = { source: 'device', label: 'Your location' };
+  } else if (locationSetting) {
+    const hit = await geocode(locationSetting);
+    if (hit) {
+      coords = hit;
+      place = { source: 'settings', label: hit.label };
+    }
+  }
+  if (!coords) return { weather: null, place: null, needsLocation: true };
+
+  const weather = await fetchJson(
+    `https://api.open-meteo.com/v1/forecast?latitude=${round2(coords.latitude)}&longitude=${round2(coords.longitude)}` +
+      `&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m` +
+      `&wind_speed_unit=ms`
+  );
+  return { weather, place, needsLocation: false };
+}
+
 // Module-level cache so the Dashboard's weather card and the standalone
-// Weather screen — both mounted at once once either tab has been visited —
-// share one network request (and one location-permission prompt) instead of
-// each hook instance fetching independently. Cleared on failure so a later
-// mount gets a fresh retry rather than being stuck replaying an old error.
-let weatherRequest = null;
+// Weather screen share one request per location. Failures aren't cached, so
+// a later mount retries. `resetWeatherCache` also tells every mounted hook
+// to reload (e.g. after the user grants location access on one screen).
+const cache = new Map();
+const listeners = new Set();
 
-function fetchWeather() {
-  if (!weatherRequest) {
-    weatherRequest = (async () => {
-      let { latitude, longitude } = FALLBACK;
-
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status === 'granted') {
-          // A slow GPS fix shouldn't hold up the weather card — fall back to
-          // the default coordinates rather than let this hang.
-          const { coords } = await withTimeout(
-            Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-            LOCATION_TIMEOUT_MS
-          );
-          latitude = coords.latitude;
-          longitude = coords.longitude;
-        }
-      } catch (e) {
-        // Location lookup failed or timed out — quietly use the fallback coordinates.
-      }
-
-      const url =
-        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
-        `&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m` +
-        `&wind_speed_unit=ms`;
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-      let res;
-      try {
-        res = await fetch(url, { signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
-      if (!res.ok) throw new Error(`Weather request failed: ${res.status}`);
-      return res.json();
-    })().catch(err => {
-      weatherRequest = null;
+function fetchWeather(locationSetting) {
+  if (!cache.has(locationSetting)) {
+    const request = loadWeather(locationSetting).catch(err => {
+      cache.delete(locationSetting);
       throw err;
     });
+    cache.set(locationSetting, request);
   }
-  return weatherRequest;
+  return cache.get(locationSetting);
+}
+
+export function resetWeatherCache() {
+  cache.clear();
+  listeners.forEach(fn => fn());
+}
+
+function useDebounced(value, ms) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return debounced;
 }
 
 export function useWeather() {
-  const [weather, setWeather] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { settings } = useSettings();
+  // Debounced: the Settings field updates on every keystroke.
+  const locationSetting = useDebounced((settings.location ?? '').trim(), LOCATION_SETTING_DEBOUNCE_MS);
+  const [reloadCount, setReloadCount] = useState(0);
+  const [state, setState] = useState({
+    weather: null,
+    place: null,
+    needsLocation: false,
+    loading: true,
+    error: null,
+  });
+
+  useEffect(() => {
+    const reload = () => setReloadCount(n => n + 1);
+    listeners.add(reload);
+    return () => listeners.delete(reload);
+  }, []);
 
   useEffect(() => {
     let active = true;
-
-    fetchWeather()
-      .then(data => {
-        if (active) setWeather(data);
+    setState(s => ({ ...s, loading: true }));
+    fetchWeather(locationSetting)
+      .then(result => {
+        if (active) setState({ ...result, loading: false, error: null });
       })
       .catch(e => {
-        if (active) setError(e.message ?? 'Failed to load weather');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setState({
+            weather: null,
+            place: null,
+            needsLocation: false,
+            loading: false,
+            error: e?.message ?? 'Failed to load weather',
+          });
+        }
       });
-
     return () => {
       active = false;
     };
+  }, [locationSetting, reloadCount]);
+
+  // Called from a "Use my location" button. If the user has already said no
+  // and iOS/Android won't ask again, send them to the app's system settings.
+  const requestLocation = useCallback(async () => {
+    const current = await Location.getForegroundPermissionsAsync();
+    if (current.status !== 'granted' && current.canAskAgain === false) {
+      Linking.openSettings();
+      return;
+    }
+    await Location.requestForegroundPermissionsAsync();
+    resetWeatherCache();
   }, []);
 
-  return { weather, loading, error };
+  return { ...state, requestLocation };
 }
