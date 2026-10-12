@@ -1,12 +1,13 @@
 import React from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
-import { useStyles } from '../static/settingsStore';
-import { useWeather } from '../static/useWeather';
+import { useStyles, useSettings } from '../static/settingsStore';
+import { useWeather, formatTemperature } from '../static/useWeather';
 import { AeroBackdrop } from '../static/aeroBackdrop';
 import { LocationPrompt } from '../static/locationPrompt';
 
 export default function WeatherScreen() {
   const styles = useStyles();
+  const { settings } = useSettings();
   const { weather, needsLocation, loading, error, requestLocation } = useWeather();
 
   if (loading) {
@@ -45,7 +46,9 @@ export default function WeatherScreen() {
       <AeroBackdrop />
       <View style={styles.box}>
         <Text style={styles.label}>Temp</Text>
-        <Text style={styles.weather}>{current.temperature_2m}°C</Text>
+        <Text style={styles.weather}>
+          {formatTemperature(current.temperature_2m, settings.tempUnit)}
+        </Text>
       </View>
 
       <View style={styles.box}>
