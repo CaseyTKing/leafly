@@ -26,7 +26,7 @@ export function PlantsProvider({ children }) {
   const { uid, initializing } = useAuth();
   const storageKey = useMemo(() => keyFor(uid), [uid]);
 
-  const { value: data, setValue: setData, hydrated, syncStatus } = useSyncedState({
+  const { value: data, setValue: setData, hydrated, syncStatus, flush } = useSyncedState({
     uid,
     initializing,
     storageKey,
@@ -86,8 +86,8 @@ export function PlantsProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ plants, hydrated, syncStatus, addPlant, removePlant, waterPlant, setPlantLocation }),
-    [plants, hydrated, syncStatus, addPlant, removePlant, waterPlant, setPlantLocation]
+    () => ({ plants, hydrated, syncStatus, flush, addPlant, removePlant, waterPlant, setPlantLocation }),
+    [plants, hydrated, syncStatus, flush, addPlant, removePlant, waterPlant, setPlantLocation]
   );
 
   return <PlantsContext.Provider value={value}>{children}</PlantsContext.Provider>;

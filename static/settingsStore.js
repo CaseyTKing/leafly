@@ -51,7 +51,7 @@ export function SettingsProvider({ children }) {
   const { uid, initializing } = useAuth();
   const storageKey = useMemo(() => keyFor(uid), [uid]);
 
-  const { value: settings, setValue, hydrated } = useSyncedState({
+  const { value: settings, setValue, hydrated, flush } = useSyncedState({
     uid,
     initializing,
     storageKey,
@@ -94,8 +94,8 @@ export function SettingsProvider({ children }) {
   );
 
   const settingsValue = useMemo(
-    () => ({ settings, hydrated, theme, colors, styles, setSettings, setSetting }),
-    [settings, hydrated, theme, colors, styles, setSettings, setSetting]
+    () => ({ settings, hydrated, theme, colors, styles, setSettings, setSetting, flush }),
+    [settings, hydrated, theme, colors, styles, setSettings, setSetting, flush]
   );
 
   const startTutorial = useCallback(() => setTutorialStep(0), []);

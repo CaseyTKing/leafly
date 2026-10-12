@@ -14,6 +14,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // - Sync: changes are merged into Firestore (debounced). The app also
 //   syncs on launch, on every return to the foreground, and every 30 s
 //   while offline, so other devices' changes arrive without a reinstall.
+// - Flush: `flush()` writes and syncs immediately, skipping the debounces.
+//   It runs when the app goes to the background (it may be killed there)
+//   and is awaited before signing out.
 //
 // `syncStatus`: 'idle' (signed out) | 'syncing' | 'synced' | 'offline'.
 
@@ -40,6 +43,7 @@ export function useSyncedState({
   // `storageKey`, so an in-flight account switch can't persist one user's
   // data into another user's bucket.
   const [scope, setScope] = useState(null);
+  const scopeRef = useRef(null);
   const [syncStatus, setSyncStatus] = useState('idle');
 
   const valueRef = useRef(value);
@@ -129,6 +133,7 @@ export function useSyncedState({
       lastSyncedRef.current = next;
       awaitingFirstPullRef.current = !!uid && !local && status === 'offline';
       target.ready = true;
+      scopeRef.current = storageKey;
       setValue(next);
       setScope(storageKey);
       setSyncStatus(status);
@@ -170,14 +175,28 @@ export function useSyncedState({
     return () => clearTimeout(timer);
   }, [value, hydrated, uid, scope, storageKey, same, runSync]);
 
-  // Catch up with other devices whenever the app comes back to the front.
+  // Write and sync now, without waiting for the debounce timers.
+  const flush = useCallback(async () => {
+    const target = targetRef.current;
+    if (!target.ready || !scopeRef.current) return;
+    const current = valueRef.current;
+    if (!(awaitingFirstPullRef.current && same(current, emptyValue))) {
+      await AsyncStorage.setItem(scopeRef.current, JSON.stringify(current)).catch(() => {});
+    }
+    if (target.uid && !(lastSyncedRef.current && same(current, lastSyncedRef.current))) {
+      await runSync();
+    }
+  }, [same, emptyValue, runSync]);
+
+  // Back in the foreground: catch up with other devices. Going to the
+  // background: save now, since the OS may kill the app there unannounced.
   useEffect(() => {
-    if (!uid) return;
     const sub = AppState.addEventListener('change', state => {
-      if (state === 'active') runSync();
+      if (state === 'active' && uid) runSync();
+      else if (state === 'background') flush();
     });
     return () => sub.remove();
-  }, [uid, runSync]);
+  }, [uid, runSync, flush]);
 
   // Keep retrying while the cloud is unreachable.
   useEffect(() => {
@@ -186,5 +205,5 @@ export function useSyncedState({
     return () => clearTimeout(timer);
   }, [syncStatus, runSync]);
 
-  return { value, setValue, hydrated, syncStatus, runSync };
+  return { value, setValue, hydrated, syncStatus, runSync, flush };
 }

@@ -15,10 +15,13 @@ import { Settings as SettingsIcon, ChevronRight } from 'lucide-react-native';
 import { auth } from '../static/firebase';
 import { useAuth } from '../static/authStore';
 import { deleteAccount } from '../static/deleteAccount';
+import { usePlants } from '../static/plantsStore';
 import { useSettings, useStyles, useThemeColors, useTutorial } from '../static/settingsStore';
 import { ToggleRow, OptionRow } from '../static/settingsControls';
 import { ScreenFooter } from '../static/screenFooter';
 import { AeroBackdrop } from '../static/aeroBackdrop';
+
+const SIGN_OUT_FLUSH_TIMEOUT_MS = 4000;
 
 /* ---------- Small reusable pieces ---------- */
 
@@ -75,7 +78,8 @@ export default function SettingsScreen() {
   const styles = useStyles();
 
   // Settings live in the app-wide store so the theme choice repaints everything.
-  const { settings, setSetting: set } = useSettings();
+  const { settings, setSetting: set, flush: flushSettings } = useSettings();
+  const { flush: flushPlants } = usePlants();
   const { startTutorial } = useTutorial();
 
   const [openModal, setOpenModal] = useState(null);
@@ -97,6 +101,17 @@ export default function SettingsScreen() {
         style: 'destructive',
         onPress: async () => {
           leaveDevGuest();
+          // Push the last few seconds of changes first — once signed out the
+          // stores switch user and those debounced writes would be dropped.
+          // Capped so a dead connection doesn't block signing out.
+          let capTimer;
+          await Promise.race([
+            Promise.all([flushPlants(), flushSettings()]),
+            new Promise(resolve => {
+              capTimer = setTimeout(resolve, SIGN_OUT_FLUSH_TIMEOUT_MS);
+            }),
+          ]);
+          clearTimeout(capTimer);
           try {
             await signOut(auth);
           } catch {
