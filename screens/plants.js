@@ -13,7 +13,8 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Sprout, Search, MapPin, Plus } from 'lucide-react-native';
-import { useStyles, useThemeColors } from '../static/settingsStore';
+import { useStyles, useThemeColors, useSettings } from '../static/settingsStore';
+import { canAddPlant, planLimits, getPlan } from '../static/shop';
 import { getPlantDetails } from '../static/perenual';
 import { usePlantSearch } from '../static/usePlantSearch';
 import { buildPlant } from '../static/buildPlant';
@@ -147,6 +148,7 @@ export default function PlantsScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
   const { plants, addPlant, setPlantLocation } = usePlants();
+  const { settings } = useSettings();
 
   const [query, setQuery] = useState('');
   const { results, loading, error: searchError, clearResults } = usePlantSearch(query);
@@ -164,6 +166,18 @@ export default function PlantsScreen() {
 
   async function handleSelectPlant(item) {
     if (addingRef.current) return;
+    if (!canAddPlant(plants, settings.subscriptionPlan)) {
+      const { maxPlants } = planLimits(settings.subscriptionPlan);
+      Alert.alert(
+        'Plant limit reached',
+        `The ${getPlan(settings.subscriptionPlan).name} plan tracks up to ${maxPlants} plants. Upgrade to add more.`,
+        [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'See plans', onPress: () => navigation.navigate('Main', { screen: 'Shop' }) },
+        ]
+      );
+      return;
+    }
     addingRef.current = true;
     setAddingId(item.id);
     try {

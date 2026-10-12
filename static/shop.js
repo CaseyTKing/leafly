@@ -58,6 +58,25 @@ export function getPlan(id) {
   return PLANS[id] ?? PLANS.free;
 }
 
+// What each plan unlocks. Every plan check in the app goes through the
+// helpers below, so when billing exists and the plan comes from a
+// server-written entitlement (see AUDIT.md H1) only the caller's plan id
+// source changes. Until then the plan is `settings.subscriptionPlan`, which
+// testers can switch freely in the Shop (test mode, no payment).
+const LIMITS = {
+  free: { maxPlants: 3, careHistory: false },
+  pro: { maxPlants: Infinity, careHistory: true },
+  max: { maxPlants: Infinity, careHistory: true },
+};
+
+export const planLimits = planId => LIMITS[getPlan(planId).id];
+export const canAddPlant = (plants, planId) => plants.length < planLimits(planId).maxPlants;
+export const hasCareHistory = planId => planLimits(planId).careHistory;
+
+// Shown wherever a plan can be changed while there's no billing.
+export const TEST_MODE_NOTE =
+  'Test mode: while Leafly is in testing you can switch plans freely. No payment is taken.';
+
 // Placeholder store items. Swap these out for the real catalogue nearer launch.
 export const TEST_PRODUCTS = [
   {

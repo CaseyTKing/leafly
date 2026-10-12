@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, Modal, Alert } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ShoppingBag, Check } from 'lucide-react-native';
 import { useStyles, useThemeColors, useSettings } from '../static/settingsStore';
-import { PLANS, PLAN_IDS, getPlan, TEST_PRODUCTS } from '../static/shop';
+import { PLANS, PLAN_IDS, getPlan, TEST_PRODUCTS, TEST_MODE_NOTE } from '../static/shop';
 import { ScreenFooter } from '../static/screenFooter';
 import { AeroBackdrop } from '../static/aeroBackdrop';
 
@@ -27,7 +27,7 @@ function SubscriptionCard({ plan, onManage }) {
 
   return (
     <View style={styles.shopPlanCard}>
-      <Text style={styles.shopPlanEyebrow}>Your subscription</Text>
+      <Text style={styles.shopPlanEyebrow}>Your subscription · Test mode</Text>
 
       <View style={styles.shopPlanHeader}>
         <Text style={styles.shopPlanName}>
@@ -118,7 +118,7 @@ function PlansModal({ visible, currentId, onClose, onChoose }) {
               );
             })}
 
-            <Text style={styles.shopModalNote}>Demo — no payment is taken.</Text>
+            <Text style={styles.shopModalNote}>{TEST_MODE_NOTE}</Text>
           </ScrollView>
 
           <TouchableOpacity style={styles.modalCloseButton} onPress={onClose}>

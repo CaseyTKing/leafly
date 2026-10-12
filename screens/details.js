@@ -11,7 +11,7 @@ import { getSensors, moistureLevel, formatMoisture } from '../static/sensors';
 import { getWateringStatus } from '../static/watering';
 import { getCareHistory, careTrendSummary } from '../static/careHistory';
 import { CareHistoryChart } from '../static/careChart';
-import { getPlan } from '../static/shop';
+import { hasCareHistory } from '../static/shop';
 import { usePlants } from '../static/plantsStore';
 
 const TREND_LABEL = { wetter: 'Wetter', drier: 'Drier', steady: 'Steady' };
@@ -142,7 +142,7 @@ function CareHistoryCard({ plant }) {
   const colors = useThemeColors();
   const navigation = useNavigation();
   const { settings } = useSettings();
-  const unlocked = getPlan(settings.subscriptionPlan).id !== 'free';
+  const unlocked = hasCareHistory(settings.subscriptionPlan);
 
   const history = useMemo(() => getCareHistory(plant), [plant]);
 

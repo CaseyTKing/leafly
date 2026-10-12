@@ -17,10 +17,16 @@ jest.mock('react-native-safe-area-context', () => {
 jest.mock('../static/settingsStore', () => {
   const styles = new Proxy({}, { get: () => ({}) });
   const colors = new Proxy({}, { get: () => '#000' });
-  return { useStyles: () => styles, useThemeColors: () => colors };
+  return {
+    useStyles: () => styles,
+    useThemeColors: () => colors,
+    useSettings: () => ({ settings: { subscriptionPlan: mockPlan.current } }),
+  };
 });
+const mockPlan = { current: 'pro' };
+const mockPlants = { current: [] };
 jest.mock('../static/plantsStore', () => ({
-  usePlants: () => ({ plants: [], addPlant: mockAddPlant, setPlantLocation: jest.fn(), syncStatus: 'synced' }),
+  usePlants: () => ({ plants: mockPlants.current, addPlant: mockAddPlant, setPlantLocation: jest.fn(), syncStatus: 'synced' }),
 }));
 jest.mock('../static/usePlantSearch', () => ({
   usePlantSearch: () => ({
@@ -33,7 +39,10 @@ jest.mock('../static/perenual', () => ({ getPlantDetails: jest.fn() }));
 jest.mock('../static/aeroBackdrop', () => ({ AeroBackdrop: () => null }));
 
 beforeEach(() => {
+  getPlantDetails.mockReset();
   mockAddPlant.mockClear();
+  mockPlan.current = 'pro';
+  mockPlants.current = [];
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -69,4 +78,27 @@ it('tells the user when the plant could not be added', async () => {
 
   await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith("Couldn't add plant", expect.any(String)));
   expect(mockAddPlant).not.toHaveBeenCalled();
+});
+
+describe('M7: plan limits', () => {
+  it('stops a 4th plant on the free plan and points to the plans', async () => {
+    mockPlan.current = 'free';
+    mockPlants.current = [1, 2, 3].map(i => ({ id: `p${i}`, name: `P${i}`, location: null }));
+    getPlantDetails.mockResolvedValue({ id: 7, common_name: 'Monstera' });
+    await openResults();
+    await fireEvent.press(screen.getByText('Monstera'));
+
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Plant limit reached', expect.any(String), expect.any(Array)));
+    expect(mockAddPlant).not.toHaveBeenCalled();
+    expect(getPlantDetails).not.toHaveBeenCalled();
+  });
+
+  it('allows a 4th plant on a paid plan', async () => {
+    mockPlan.current = 'pro';
+    mockPlants.current = [1, 2, 3].map(i => ({ id: `p${i}`, name: `P${i}`, location: null }));
+    getPlantDetails.mockResolvedValue({ id: 7, common_name: 'Monstera' });
+    await openResults();
+    await fireEvent.press(screen.getByText('Monstera'));
+    await waitFor(() => expect(mockAddPlant).toHaveBeenCalledTimes(1));
+  });
 });
