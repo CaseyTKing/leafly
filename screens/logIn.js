@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput , StyleSheet, TouchableOpacity, Alert } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import { useStyles } from '../static/settingsStore';
+import { useAuth } from '../static/authStore';
 import { AeroBackdrop } from '../static/aeroBackdrop';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../static/firebase';
 
 
 export default function LoginScreen() {
-  const navigation = useNavigation();
   const styles = useStyles();
+  const { enterAsDevGuest } = useAuth();
   const [email, setEmail] = useState (''); //Stores users data, starts empty hence the ('')
   const [password, setPassword] = useState (''); 
   const [loading, setLoading] = useState (false);
@@ -22,8 +22,8 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
+      // The navigator switches to the app when auth state changes (App.js).
       await signInWithEmailAndPassword(auth, email.trim(), password);
-      navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
     } catch (error) {
       let message = 'Something went wrong';
       switch (error.code) {
@@ -88,7 +88,7 @@ export default function LoginScreen() {
       {__DEV__ && (
         <TouchableOpacity
           style={[styles.button, styles.devButton]}
-          onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Main' }] })}
+          onPress={enterAsDevGuest}
         >
           <Text style={styles.buttonText}>Developer: Skip Login</Text>
         </TouchableOpacity>

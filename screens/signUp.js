@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput , StyleSheet, TouchableOpacity, Alert } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import { useStyles, useTutorial } from '../static/settingsStore';
+import { useAuth } from '../static/authStore';
 import { AeroBackdrop } from '../static/aeroBackdrop';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth, db } from '../static/firebase';
@@ -12,8 +12,8 @@ import { doc, setDoc } from 'firebase/firestore';
 const FOLLOW_UP_TIMEOUT_MS = 5000;
 
 export default function SignupScreen() {
-  const navigation = useNavigation();
   const styles = useStyles();
+  const { enterAsDevGuest } = useAuth();
   const { startTutorial } = useTutorial();
   const [email, setEmail] = useState (''); //Stores users data, starts empty hence the ('')
   const [password, setPassword] = useState (''); 
@@ -89,10 +89,11 @@ const handleSignUp = async () => {
   await Promise.race([followUps, cap]);
   clearTimeout(capTimer);
 
+  // The navigator has already switched to the app (auth state changed when
+  // the user was created); this screen is on its way out.
   setLoading(false);
   Alert.alert('Success', 'Account created!');
   startTutorial();
-  navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
 };
 
   return (
@@ -134,7 +135,7 @@ const handleSignUp = async () => {
       {__DEV__ && (
         <TouchableOpacity
           style={[styles.button, styles.devButton]}
-          onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Main' }] })}
+          onPress={enterAsDevGuest}
         >
           <Text style={styles.buttonText}>Developer: Skip Sign Up</Text>
         </TouchableOpacity>

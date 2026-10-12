@@ -9,11 +9,11 @@ import {
   Linking,
   Alert,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { signOut } from 'firebase/auth';
 import { Settings as SettingsIcon, ChevronRight } from 'lucide-react-native';
 import { auth } from '../static/firebase';
+import { useAuth } from '../static/authStore';
 import { deleteAccount } from '../static/deleteAccount';
 import { useSettings, useStyles, useThemeColors, useTutorial } from '../static/settingsStore';
 import { ToggleRow, OptionRow } from '../static/settingsControls';
@@ -72,7 +72,6 @@ function SettingsModal({ visible, onClose, title, children }) {
 /* ---------- Screen ---------- */
 
 export default function SettingsScreen() {
-  const navigation = useNavigation();
   const styles = useStyles();
 
   // Settings live in the app-wide store so the theme choice repaints everything.
@@ -86,11 +85,9 @@ export default function SettingsScreen() {
     setConfirmingDelete(false);
   };
 
-  const goToWelcome = () =>
-    (navigation.getParent() ?? navigation).reset({
-      index: 0,
-      routes: [{ name: 'Welcome' }],
-    });
+  // Signing out / deleting changes auth state and the navigator returns to
+  // Welcome by itself (App.js). Only the dev-guest path needs a nudge.
+  const { leaveDevGuest } = useAuth();
 
   const handleSignOut = () => {
     Alert.alert('Sign out', 'Are you sure you want to sign out?', [
@@ -99,12 +96,12 @@ export default function SettingsScreen() {
         text: 'Sign out',
         style: 'destructive',
         onPress: async () => {
+          leaveDevGuest();
           try {
             await signOut(auth);
-          } catch (e) {
-            // Return to Welcome regardless
+          } catch {
+            // Firebase clears the local session even if the network call fails.
           }
-          goToWelcome();
         },
       },
     ]);
@@ -130,7 +127,7 @@ export default function SettingsScreen() {
           text: 'Continue',
           style: 'destructive',
           onPress: () => {
-            if (!auth.currentUser) return goToWelcome();
+            if (!auth.currentUser) return leaveDevGuest();
             setDeletePassword('');
             setDeleteError(null);
             setConfirmingDelete(true);
@@ -142,14 +139,13 @@ export default function SettingsScreen() {
 
   const confirmDeleteAccount = async () => {
     const user = auth.currentUser;
-    if (!user) return goToWelcome();
+    if (!user) return leaveDevGuest();
     setDeleting(true);
     setDeleteError(null);
     const res = await deleteAccount(user, deletePassword);
     setDeleting(false);
     if (res.ok) {
       closeModal();
-      goToWelcome();
       return;
     }
     if (res.step === 'reauth') {

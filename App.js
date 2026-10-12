@@ -75,9 +75,9 @@ function MainTabs() {
   );
 }
 
-function RootNavigator() {
+export function RootNavigator() {
   const { theme, colors } = useSettings();
-  const { user, initializing } = useAuth();
+  const { signedIn, initializing } = useAuth();
 
   // Hold the UI until Firebase has restored (or ruled out) a persisted
   // session, so a signed-in user never sees the Welcome screen on launch.
@@ -107,7 +107,6 @@ function RootNavigator() {
     <NavigationContainer theme={navTheme}>
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack.Navigator
-        initialRouteName={user ? 'Main' : 'Welcome'}
         screenOptions={{
           headerStyle: { backgroundColor: colors.surfaceSolid },
           headerTintColor: colors.heading,
@@ -116,12 +115,22 @@ function RootNavigator() {
           cardStyle: { backgroundColor: colors.bg },
         }}
       >
-        <Stack.Screen name="Welcome" component={WelcomeScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Signup" component={SignupScreen} />
-        <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
-        <Stack.Screen name="Weather" component={WeatherScreen} />
-        <Stack.Screen name="Details" component={DetailsScreen} />
+        {/* Auth-flow pattern: only one set of screens exists at a time, so
+            signing in/out (or the session ending on its own) switches
+            between them without any manual navigation.reset calls. */}
+        {signedIn ? (
+          <>
+            <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
+            <Stack.Screen name="Weather" component={WeatherScreen} />
+            <Stack.Screen name="Details" component={DetailsScreen} />
+          </>
+        ) : (
+          <>
+            <Stack.Screen name="Welcome" component={WelcomeScreen} />
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Signup" component={SignupScreen} />
+          </>
+        )}
       </Stack.Navigator>
       {/* Mounted at the root (not inside the Settings tab) so it can be
           triggered from anywhere, e.g. right after signup. */}
