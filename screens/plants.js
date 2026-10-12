@@ -4,7 +4,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  FlatList,
   ScrollView,
   ActivityIndicator,
   Keyboard,
@@ -194,7 +193,11 @@ export default function PlantsScreen() {
   return (
     <SafeAreaView style={styles.plantsScreen} edges={['top']}>
       <AeroBackdrop />
-      <ScrollView style={styles.screenScroll} contentContainerStyle={styles.plantsContent}>
+      <ScrollView
+        style={styles.screenScroll}
+        contentContainerStyle={styles.plantsContent}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text style={styles.screenTitle}>My Plants</Text>
         <SyncNotice />
 
@@ -221,13 +224,19 @@ export default function PlantsScreen() {
             <View style={styles.plantsSearchDropdown}>
               {loading && <ActivityIndicator style={{ padding: 14 }} />}
 
-              {!loading && (
-                <FlatList
-                  data={results}
-                  keyExtractor={item => String(item.id)}
-                  keyboardShouldPersistTaps="handled"
-                  renderItem={({ item }) => (
+              {/* A plain map, not a FlatList: this sits inside the screen's
+                  ScrollView (nested virtualised lists break scrolling), and a
+                  search returns at most a few dozen rows. */}
+              {!loading &&
+                (results.length === 0 ? (
+                  <View style={styles.plantsSearchEmptyRow}>
+                    <Search size={14} color={colors.textMuted} strokeWidth={2} />
+                    <Text style={styles.plantsSearchEmpty}>No results found</Text>
+                  </View>
+                ) : (
+                  results.map(item => (
                     <TouchableOpacity
+                      key={String(item.id)}
                       style={[styles.plantsSearchRow, addingId != null && addingId !== item.id && styles.buttonDisabled]}
                       onPress={() => handleSelectPlant(item)}
                       disabled={addingId != null}
@@ -236,15 +245,8 @@ export default function PlantsScreen() {
                       <Text style={styles.plantsSearchRowText}>{item.common_name}</Text>
                       {addingId === item.id && <ActivityIndicator size="small" />}
                     </TouchableOpacity>
-                  )}
-                  ListEmptyComponent={
-                    <View style={styles.plantsSearchEmptyRow}>
-                      <Search size={14} color={colors.textMuted} strokeWidth={2} />
-                      <Text style={styles.plantsSearchEmpty}>No results found</Text>
-                    </View>
-                  }
-                />
-              )}
+                  ))
+                ))}
             </View>
           )}
         </View>
