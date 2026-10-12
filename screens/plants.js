@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Keyboard,
   Modal,
+  Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -154,7 +155,16 @@ export default function PlantsScreen() {
   const locations = useMemo(() => getLocations(plants), [plants]);
   const onlyUnsorted = groups.length === 1 && groups[0].key === UNSORTED;
 
+  // One add at a time: a second tap while the details request is running
+  // would otherwise add a duplicate. The ref blocks taps in the same frame;
+  // the state drives the row's spinner.
+  const addingRef = useRef(false);
+  const [addingId, setAddingId] = useState(null);
+
   async function handleSelectPlant(item) {
+    if (addingRef.current) return;
+    addingRef.current = true;
+    setAddingId(item.id);
     try {
       const details = await getPlantDetails(item.id);
       const newPlant = buildPlant(details, item);
@@ -165,6 +175,13 @@ export default function PlantsScreen() {
       Keyboard.dismiss();
     } catch (err) {
       console.error('Failed to fetch plant details:', err);
+      Alert.alert(
+        "Couldn't add plant",
+        "Leafly couldn't load this plant's details. Check your connection and try again."
+      );
+    } finally {
+      addingRef.current = false;
+      setAddingId(null);
     }
   }
 
@@ -210,11 +227,13 @@ export default function PlantsScreen() {
                   keyboardShouldPersistTaps="handled"
                   renderItem={({ item }) => (
                     <TouchableOpacity
-                      style={styles.plantsSearchRow}
+                      style={[styles.plantsSearchRow, addingId != null && addingId !== item.id && styles.buttonDisabled]}
                       onPress={() => handleSelectPlant(item)}
+                      disabled={addingId != null}
                     >
                       <PlantTypeBadge type={item.type} />
                       <Text style={styles.plantsSearchRowText}>{item.common_name}</Text>
+                      {addingId === item.id && <ActivityIndicator size="small" />}
                     </TouchableOpacity>
                   )}
                   ListEmptyComponent={
