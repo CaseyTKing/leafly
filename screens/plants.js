@@ -14,7 +14,8 @@ import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Sprout, Search, MapPin, Plus } from 'lucide-react-native';
 import { useStyles, useThemeColors } from '../static/settingsStore';
-import { searchPlants, getPlantDetails, parseWateringDays } from '../static/perenual';
+import { searchPlants, getPlantDetails } from '../static/perenual';
+import { buildPlant } from '../static/buildPlant';
 import { getAllPlantTypes } from '../static/plantType';
 import { usePlants } from '../static/plantsStore';
 import { groupPlantsByLocation, getLocations, UNSORTED } from '../static/plantGroups';
@@ -191,29 +192,7 @@ export default function PlantsScreen() {
   async function handleSelectPlant(item) {
     try {
       const details = await getPlantDetails(item.id);
-      const wateringDays = parseWateringDays(details.watering_general_benchmark);
-
-    const newPlant = {
-        id: `plant-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-        speciesId: details.id,
-        name: details.common_name,
-        type: details.type ?? null,
-        location: null,
-        wateringLabel: details.watering ?? null,
-        wateringIntervalDays: wateringDays,
-        sunlight: details.sunlight ?? null,
-        lastWateredAt: new Date().toISOString(),
-
-        cycle: details.cycle ?? null,
-        hardinessMin: details.hardiness?.min ?? null,
-        hardinessMax: details.hardiness?.max ?? null,
-        indoor: details.indoor ?? null,
-        edibleFruit: details.edible_fruit ?? null,
-        poisonousToHumans: details.poisonous_to_humans ?? null,
-        poisonousToPets: details.poisonous_to_pets ?? null,
-        careLevel: details.care_level ?? null,
-        pruningMonths: details.pruning_month ?? null,
-    };
+      const newPlant = buildPlant(details);
 
       addPlant(newPlant);
       setQuery('');
