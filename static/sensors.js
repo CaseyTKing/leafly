@@ -1,17 +1,11 @@
+import { hashString } from './hash';
+
 // Placeholder sensor telemetry.
 //
 // No moisture-sensor hardware is wired up yet, so there are no real readings.
 // Until there are, we fake one sensor per plant and derive its battery /
 // signal / moisture deterministically from the plant id — the numbers stay
 // put across renders and only shift when the plant list changes.
-
-function hashString(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i += 1) {
-    h = (h * 31 + str.charCodeAt(i)) | 0;
-  }
-  return Math.abs(h);
-}
 
 const SIGNALS = ['Excellent', 'Good', 'Fair', 'Weak'];
 

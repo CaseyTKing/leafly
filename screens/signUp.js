@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput , StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { useStyles, useTutorial } from '../static/settingsStore';
 import { useAuth } from '../static/authStore';
 import { AeroBackdrop } from '../static/aeroBackdrop';

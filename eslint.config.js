@@ -11,7 +11,16 @@ module.exports = defineConfig([
     // Jest globals for test files and mocks.
     files: ['**/__tests__/**', '**/*.test.js', 'jest.setup.js'],
     languageOptions: {
-      globals: { jest: 'readonly', describe: 'readonly', it: 'readonly', test: 'readonly', expect: 'readonly', beforeEach: 'readonly', afterEach: 'readonly' },
+      globals: {
+        jest: 'readonly',
+        describe: 'readonly',
+        it: 'readonly',
+        test: 'readonly',
+        expect: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly',
+        __dirname: 'readonly',
+      },
     },
   },
 ]);

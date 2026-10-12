@@ -1525,6 +1525,3 @@ export function makeStyles(c) {
     },
   });
 }
-
-/* Back-compat: a default light stylesheet for any code not yet on the hook. */
-export const styles = makeStyles(PALETTES.light);

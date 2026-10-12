@@ -1,3 +1,5 @@
+import { hashString } from './hash';
+
 // Deterministic demo care-history for the Details screen's chart.
 //
 // There's no moisture-sensor hardware and no stored watering log yet, so —
@@ -7,14 +9,6 @@
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WINDOW_DAYS = 14;
-
-function hashString(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i += 1) {
-    h = (h * 31 + str.charCodeAt(i)) | 0;
-  }
-  return Math.abs(h);
-}
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const average = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
