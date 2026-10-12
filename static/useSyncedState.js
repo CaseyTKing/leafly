@@ -93,9 +93,10 @@ export function useSyncedState({
       let raw = null;
       try {
         raw = await AsyncStorage.getItem(storageKey);
-        if (raw == null && legacyKey) {
-          // One-time move of the old global blob into the first scope that
-          // asks for it, then retire the legacy key.
+        if (raw == null && legacyKey && uid) {
+          // One-time move of the old global blob into the first signed-in
+          // user that asks for it, then retire the legacy key. Never into
+          // the anon bucket, where the real owner would never see it.
           const legacy = await AsyncStorage.getItem(legacyKey);
           if (legacy != null) {
             await AsyncStorage.setItem(storageKey, legacy);
