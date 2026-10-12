@@ -202,7 +202,7 @@ export default function DashboardScreen() {
     };
   }, [plants, settings.defaultFilter, settings.sortBy, today]);
 
-  const openDetails = plant => navigation.navigate('Details', { plant });
+  const openDetails = plant => navigation.navigate('Details', { plantId: plant.id });
 
   return (
     <SafeAreaView style={styles.dashboardScreen} edges={['top']}>

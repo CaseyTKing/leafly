@@ -6,16 +6,16 @@ import DetailsScreen from '../screens/details';
 
 const mockRemovePlant = jest.fn();
 const mockGoBack = jest.fn();
-const plant = { id: 'p1', name: 'Fern', type: 'fern', wateringIntervalDays: 7, lastWateredAt: null };
 jest.mock('@react-navigation/native', () => ({
-  useRoute: () => ({ params: { plant: mockPlant() } }),
+  useRoute: () => ({ params: { plantId: 'p1' } }),
   useNavigation: () => ({ goBack: mockGoBack, setOptions: jest.fn(), navigate: jest.fn() }),
 }));
 function mockPlant() {
   return { id: 'p1', name: 'Fern', type: 'fern', wateringIntervalDays: 7, lastWateredAt: null };
 }
+let mockStorePlants = null;
 jest.mock('../static/plantsStore', () => ({
-  usePlants: () => ({ plants: [mockPlant()], removePlant: mockRemovePlant }),
+  usePlants: () => ({ plants: mockStorePlants ?? [mockPlant()], removePlant: mockRemovePlant }),
 }));
 jest.mock('../static/settingsStore', () => {
   const styles = new Proxy({}, { get: () => ({}) });
@@ -33,6 +33,12 @@ it('removes the plant after confirmation and goes back', async () => {
   jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => buttons.find(b => b.text === 'Remove').onPress());
   await render(<DetailsScreen />);
   await fireEvent.press(screen.getByText('Remove plant'));
-  expect(mockRemovePlant).toHaveBeenCalledWith(plant.id);
+  expect(mockRemovePlant).toHaveBeenCalledWith('p1');
   expect(mockGoBack).toHaveBeenCalled();
+});
+
+it('shows the current store copy of the plant, not a snapshot', async () => {
+  mockStorePlants = [{ ...mockPlant(), name: 'Renamed fern' }];
+  await render(<DetailsScreen />);
+  expect(screen.getByText('Renamed fern')).toBeTruthy();
 });

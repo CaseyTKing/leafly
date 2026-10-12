@@ -272,7 +272,7 @@ export default function PlantsScreen() {
                   key={plant.id}
                   plant={plant}
                   last={i === group.plants.length - 1}
-                  onOpen={p => navigation.navigate('Details', { plant: p })}
+                  onOpen={p => navigation.navigate('Details', { plantId: p.id })}
                   onMove={setMoving}
                 />
               ))}

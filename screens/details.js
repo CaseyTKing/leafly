@@ -254,8 +254,12 @@ export default function DetailsScreen() {
   const styles = useStyles();
   const route = useRoute();
   const navigation = useNavigation();
-  const { plant } = route.params ?? {};
-  const { removePlant } = usePlants();
+  // Only the id travels through navigation; the plant itself comes from the
+  // store, so edits made elsewhere (watering, moving, syncing from another
+  // device) show up here, and a removed plant isn't shown as a stale copy.
+  const { plantId } = route.params ?? {};
+  const { plants, removePlant } = usePlants();
+  const plant = plants.find(p => p.id === plantId);
 
   const confirmRemove = () =>
     Alert.alert('Remove plant', `Remove ${plant.name} from your plants? This can't be undone.`, [
